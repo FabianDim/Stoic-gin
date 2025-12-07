@@ -8,8 +8,10 @@ import {
 } from "@mui/material";
 import ShoppingCartTwoToneIcon from "@mui/icons-material/ShoppingCartTwoTone";
 import StoicLogo from "../assets/StoicLogo.png";
+import { useNavigate } from "react-router-dom";
 
 function Banner() {
+  const navigate = useNavigate();
   return (
     <Box>
       <AppBar position="static">
@@ -46,8 +48,22 @@ function Banner() {
               flexDirection: { sm: "column", md: "row" },
             }}
           >
-            <Button sx={{ color: "#2B2B2B" }}>Home</Button>
-            <Button sx={{ color: "#2B2B2B" }}>Be Stoic At</Button>
+            <Button
+              onClick={() => {
+                navigate("/");
+              }}
+              sx={{ color: "#2B2B2B" }}
+            >
+              Home
+            </Button>
+            <Button
+              onClick={() => {
+                navigate("/locations");
+              }}
+              sx={{ color: "#2B2B2B" }}
+            >
+              Be Stoic At
+            </Button>
             <Button sx={{ color: "#2B2B2B" }}>Connect</Button>
             <Button sx={{ color: "#2B2B2B" }}>Vodka</Button>
             <Button sx={{ color: "#2B2B2B" }}>Why Stoic?</Button>
