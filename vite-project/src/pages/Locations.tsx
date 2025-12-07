@@ -17,7 +17,7 @@ export function Locations() {
   return (
     <DefaultLayout>
       <Box sx={{ marginTop: "100px" }}>
-        <Typography variant="h2">Where to by Stoic Spirits</Typography>
+        <Typography variant="h2">Where to buy Stoic Spirits</Typography>
       </Box>
       <Box
         sx={{
