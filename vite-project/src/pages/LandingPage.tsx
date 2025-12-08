@@ -46,6 +46,8 @@ function LandingPage() {
     },
   ];
 
+
+
   return (
     <DefaultLayout>
       <Box
@@ -89,8 +91,8 @@ function LandingPage() {
               src={AwardsImage}
               alt="Awards"
               sx={{
-                height: { md: "auto", xs: "30%" },
-                width: { md: "40%", xs: "100%" },
+                height: { md: "auto", xs: "100%" },
+                width: { md: "auto", xs: "100%" },
                 aspectRatio: "21/9",
               }}
             />
@@ -121,7 +123,7 @@ function LandingPage() {
               <Button sx={{ backgroundColor: "Menu" }}>
                 <Typography>BUY NOW ONLINE</Typography>
               </Button>
-            </Box>  
+            </Box>
           </Box>
         </Box>
       </Box>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { GoogleMap, InfoWindow, useJsApiLoader } from "@react-google-maps/api";
+import { GoogleMap, InfoWindow } from "@react-google-maps/api";
 import { bottleShopsOnMap } from "@/constants/StoicLocations";
 import LocationSearch from "./LocationSearch";
+import { Box } from "@mui/material";
 const containerStyle = {
   width: "400px",
   height: "400px",
@@ -13,6 +14,7 @@ interface Props {
 
 function MapComponent({ isLoaded }: Props) {
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
+  const [searchBox, setSearchBox] = React.useState<google.maps.places.SearchBox | null>(null);
   const [center, setCenter] = useState({ lat: 0, lng: 0 });
   const [activeMarker, setActiveMarker] = useState({ lat: 0, lng: 0 });
   const [infoWindowContent, setInfoWindowContent] = useState<string | null>(
@@ -21,6 +23,10 @@ function MapComponent({ isLoaded }: Props) {
 
   const DEFAULT_ADDRESS = "14 Lackey St, Summer Hill NSW";
   const mapId = import.meta.env.VITE_GOOGLE_MAP_ID as string;
+
+  const handleSearchBoxReady = (sb: google.maps.places.SearchBox) => {
+    setSearchBox(sb);
+  };
 
   const geocodeHelper = (
     address: string,
@@ -47,7 +53,6 @@ function MapComponent({ isLoaded }: Props) {
     const fetchData = async () => {
       const geocoder = new google.maps.Geocoder();
       setCenter(await geocodeHelper(DEFAULT_ADDRESS, geocoder));
-
       const { AdvancedMarkerElement } = (await google.maps.importLibrary(
         "marker"
       )) as google.maps.MarkerLibrary;
@@ -83,6 +88,13 @@ function MapComponent({ isLoaded }: Props) {
     fetchData();
   }, [isLoaded, map]);
 
+  useEffect(() => {
+    if (!map || !searchBox) return;
+    map?.addListener("bounds_changed", () => {
+      searchBox?.setBounds(map.getBounds() as google.maps.LatLngBounds);
+    });
+  }, [map]);
+
   const onLoad = React.useCallback((mapInstance: google.maps.Map) => {
     setMap(mapInstance);
     mapInstance.setMapTypeId("roadmap");
@@ -93,26 +105,28 @@ function MapComponent({ isLoaded }: Props) {
   }, []);
 
   return isLoaded ? (
-    <GoogleMap
-      mapContainerStyle={containerStyle}
-      center={center}
-      zoom={10}
-      onLoad={onLoad}
-      onUnmount={onUnmount}
-      options={{ mapId }}
-    >
-      {activeMarker && infoWindowContent && (
-        <InfoWindow
-          position={activeMarker}
-          onCloseClick={() => {
-            setActiveMarker({ lat: 0, lng: 0 });
-            setInfoWindowContent(null);
-          }}
-        >
-          <div dangerouslySetInnerHTML={{ __html: infoWindowContent }} />
-        </InfoWindow>
-      )}
-    </GoogleMap>
+    <Box>
+      <><Box sx={{ marginBottom: 5 }}><LocationSearch isLoaded={isLoaded} onSearchBoxReady={handleSearchBoxReady} /></Box><GoogleMap
+        mapContainerStyle={containerStyle}
+        center={center}
+        zoom={10}
+        onLoad={onLoad}
+        onUnmount={onUnmount}
+        options={{ mapId }}
+      >
+        {activeMarker && infoWindowContent && (
+          <InfoWindow
+            position={activeMarker}
+            onCloseClick={() => {
+              setActiveMarker({ lat: 0, lng: 0 });
+              setInfoWindowContent(null);
+            }}
+          >
+            <div dangerouslySetInnerHTML={{ __html: infoWindowContent }} />
+          </InfoWindow>
+        )}
+      </GoogleMap></>
+    </Box>
   ) : (
     <></>
   );

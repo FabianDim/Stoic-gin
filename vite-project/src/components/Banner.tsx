@@ -3,15 +3,26 @@ import {
   Box,
   Button,
   IconButton,
+  Menu,
+  MenuItem,
   Toolbar,
   Typography,
 } from "@mui/material";
 import ShoppingCartTwoToneIcon from "@mui/icons-material/ShoppingCartTwoTone";
 import StoicLogo from "../assets/StoicLogo.png";
 import { useNavigate } from "react-router-dom";
+import React from "react";
 
 function Banner() {
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const navigate = useNavigate();
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+  const open = Boolean(anchorEl);
   return (
     <Box>
       <AppBar position="static">
@@ -38,7 +49,16 @@ function Banner() {
           </Box>
           {/*Mobile*/}
           <Box sx={{ display: { xs: "flex", md: "none" } }}>
-            <Button sx={{ color: "#2B2B2B" }}>Menu</Button>
+            <Button sx={{ color: "#2B2B2B" }} aria-controls={open ? 'demo-positioned-menu' : undefined}
+              aria-haspopup="true"
+              aria-expanded={open ? 'true' : undefined} onClick={handleClick}>Menu</Button>
+            <Menu open={open} anchorEl={anchorEl} onClose={handleClose}>
+              <MenuItem onClick={() => navigate("/")}>Home</MenuItem>
+              <MenuItem onClick={() => navigate("/locations")}>Be Stoic At</MenuItem>
+              <MenuItem onClick={() => navigate("/")}>Connect</MenuItem>
+              <MenuItem onClick={() => navigate("/")}>Why Stoic?</MenuItem>
+              <MenuItem onClick={() => navigate("/")}>More...</MenuItem>
+            </Menu>
           </Box>
 
           {/* Desktop */}
@@ -64,10 +84,10 @@ function Banner() {
             >
               Be Stoic At
             </Button>
-            <Button sx={{ color: "#2B2B2B" }}>Connect</Button>
-            <Button sx={{ color: "#2B2B2B" }}>Vodka</Button>
-            <Button sx={{ color: "#2B2B2B" }}>Why Stoic?</Button>
-            <Button sx={{ color: "#2B2B2B" }}>More...</Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>Connect</Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>Vodka</Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>Why Stoic?</Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>More...</Button>
           </Box>
           <Box sx={{ flexGrow: 0, display: { md: "flex" } }}>
             <IconButton sx={{ padding: "9px" }}>

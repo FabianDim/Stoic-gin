@@ -16,7 +16,7 @@ export function Locations() {
 
   return (
     <DefaultLayout>
-      <Box sx={{ marginTop: "100px" }}>
+      <Box sx={{ marginTop: "50px" }}>
         <Typography variant="h2">Where to buy Stoic Spirits</Typography>
       </Box>
       <Box
@@ -36,7 +36,7 @@ export function Locations() {
             maxWidth: "fit-content ",
           }}
         >
-          <LocationSearch isLoaded={isLoaded} />
+
 
           <Box
             sx={{

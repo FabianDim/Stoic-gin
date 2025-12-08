@@ -1,33 +1,43 @@
-import { type CSSProperties, type JSX, memo } from "react";
-import PropTypes from "prop-types";
-import { GoogleMap, StandaloneSearchBox } from "@react-google-maps/api";
-import { Box, TextField } from "@mui/material";
+// LocationSearch.tsx
+import { useEffect, useRef } from "react";
+import TextField from "@mui/material/TextField";
 
-const onClick = (e: google.maps.MapMouseEvent) => {
-  console.log("onClick args: ", e);
-};
-
-interface LocationSearchProp {
+interface LocationSearchProps {
   isLoaded: boolean;
+  onSearchBoxReady: (sb: google.maps.places.SearchBox) => void;
 }
 
-function LocationSearch({
-  isLoaded,
-}: Readonly<LocationSearchProp>): JSX.Element {
-  if (!isLoaded) {
-    return <></>;
-  }
+function LocationSearch({ isLoaded, onSearchBoxReady }: LocationSearchProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isLoaded || !inputRef.current) return;
+
+    const searchBox = new google.maps.places.SearchBox(inputRef.current, {
+
+    });
+
+    onSearchBoxReady(searchBox);
+
+    return () => {
+      google.maps.event.clearInstanceListeners(searchBox);
+    };
+  }, [isLoaded]);
+
   return (
-    <Box className="map">
-      <Box className="map-container">
-        <TextField
-          id="search-box"
-          label="Search your postcode or address."
-          variant="outlined"
-          sx={{ width: "100%" }}
-        />
-      </Box>
-    </Box>
+    <TextField
+      fullWidth
+      label="Find a stockist"
+      variant="outlined"
+      inputRef={inputRef}
+      sx={{
+        maxWidth: 400,
+        "& .MuiOutlinedInput-root": {
+          borderRadius: 3,
+        },
+      }}
+    />
   );
 }
-export default memo(LocationSearch);
+
+export default LocationSearch;
