@@ -1,42 +1,70 @@
 // LocationSearch.tsx
 import { useEffect, useRef } from "react";
-import TextField from "@mui/material/TextField";
+import { Box } from "@mui/material";
 
 interface LocationSearchProps {
   isLoaded: boolean;
-  onSearchBoxReady: (sb: google.maps.places.SearchBox) => void;
+  onPlaceSelected: (place: any) => void;
 }
 
-function LocationSearch({ isLoaded, onSearchBoxReady }: LocationSearchProps) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
+function LocationSearch({
+  isLoaded,
+  onPlaceSelected,
+}: Readonly<LocationSearchProps>) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const widgetRef = useRef<any>(null);
 
   useEffect(() => {
-    if (!isLoaded || !inputRef.current) return;
+    if (!isLoaded || !containerRef.current) return;
 
-    const searchBox = new google.maps.places.SearchBox(inputRef.current, {
+    if (widgetRef.current) return;
+    const pac = new (google.maps.places as any).PlaceAutocompleteElement({});
+    pac.style.display = "block";
+    pac.style.width = "100%";
 
-    });
+    try {
+      (pac as any).placeholder = "Find a stockist";
+    } catch {}
 
-    onSearchBoxReady(searchBox);
+    containerRef.current.appendChild(pac);
+    widgetRef.current = pac;
 
-    return () => {
-      google.maps.event.clearInstanceListeners(searchBox);
+    const handleSelect = async (event: any) => {
+      const prediction = event.placePrediction;
+      if (!prediction) return;
+
+      const place = prediction.toPlace();
+
+      // Fetch the fields you actually care about
+      await place.fetchFields({
+        fields: ["displayName", "formattedAddress", "location"],
+      });
+
+      onPlaceSelected(place);
     };
-  }, [isLoaded]);
+
+    pac.addEventListener("gmp-select", handleSelect);
+
+    // Cleanup on unmount
+    return () => {
+      if (widgetRef.current) {
+        widgetRef.current.removeEventListener("gmp-select", handleSelect);
+        widgetRef.current.remove();
+        widgetRef.current = null;
+      }
+    };
+  }, [isLoaded, onPlaceSelected]);
 
   return (
-    <TextField
-      fullWidth
-      label="Find a stockist"
-      variant="outlined"
-      inputRef={inputRef}
+    <Box
       sx={{
-        maxWidth: 400,
-        "& .MuiOutlinedInput-root": {
-          borderRadius: 3,
-        },
+        width: "100%",
+        maxWidth: 300,
+        minWidth: 300,
       }}
-    />
+    >
+      <div ref={containerRef} />
+    </Box>
   );
 }
 

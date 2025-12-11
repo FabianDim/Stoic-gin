@@ -8,6 +8,7 @@ import Gallery from "@/components/Gallery";
 import StoicJourney2 from "@/assets/GalleryImages/stoic-journeys-2.png";
 import LandingQuote from "@/components/LandingQuotes";
 import ClearBottle from "@/assets/Bottle_photo.png";
+import BuyNowButton from "@/components/BuyNowButton";
 
 function LandingPage() {
   const galleryComponents = [
@@ -45,8 +46,6 @@ function LandingPage() {
       body: "Our artisanal ethos imbues everything we do ​to\n create fine spirits you will love",
     },
   ];
-
-
 
   return (
     <DefaultLayout>
@@ -120,9 +119,7 @@ function LandingPage() {
               </Typography>
             </Box>
             <Box>
-              <Button sx={{ backgroundColor: "Menu" }}>
-                <Typography>BUY NOW ONLINE</Typography>
-              </Button>
+              <BuyNowButton />
             </Box>
           </Box>
         </Box>

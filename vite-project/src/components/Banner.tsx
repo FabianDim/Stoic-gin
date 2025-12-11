@@ -49,12 +49,20 @@ function Banner() {
           </Box>
           {/*Mobile*/}
           <Box sx={{ display: { xs: "flex", md: "none" } }}>
-            <Button sx={{ color: "#2B2B2B" }} aria-controls={open ? 'demo-positioned-menu' : undefined}
+            <Button
+              sx={{ color: "#2B2B2B" }}
+              aria-controls={open ? "demo-positioned-menu" : undefined}
               aria-haspopup="true"
-              aria-expanded={open ? 'true' : undefined} onClick={handleClick}>Menu</Button>
+              aria-expanded={open ? "true" : undefined}
+              onClick={handleClick}
+            >
+              Menu
+            </Button>
             <Menu open={open} anchorEl={anchorEl} onClose={handleClose}>
               <MenuItem onClick={() => navigate("/")}>Home</MenuItem>
-              <MenuItem onClick={() => navigate("/locations")}>Be Stoic At</MenuItem>
+              <MenuItem onClick={() => navigate("/locations")}>
+                Be Stoic At
+              </MenuItem>
               <MenuItem onClick={() => navigate("/")}>Connect</MenuItem>
               <MenuItem onClick={() => navigate("/")}>Why Stoic?</MenuItem>
               <MenuItem onClick={() => navigate("/")}>More...</MenuItem>
@@ -84,10 +92,18 @@ function Banner() {
             >
               Be Stoic At
             </Button>
-            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>Connect</Button>
-            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>Vodka</Button>
-            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>Why Stoic?</Button>
-            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>More...</Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>
+              Connect
+            </Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>
+              Vodka
+            </Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>
+              Why Stoic?
+            </Button>
+            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>
+              More...
+            </Button>
           </Box>
           <Box sx={{ flexGrow: 0, display: { md: "flex" } }}>
             <IconButton sx={{ padding: "9px" }}>
