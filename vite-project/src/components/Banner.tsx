@@ -92,7 +92,7 @@ function Banner() {
             >
               Be Stoic At
             </Button>
-            <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>
+            <Button onClick={() => navigate("/connect")} sx={{ color: "#2B2B2B" }}>
               Connect
             </Button>
             <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>

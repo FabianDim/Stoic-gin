@@ -21,6 +21,7 @@ function LocationSearch({
     const pac = new (google.maps.places as any).PlaceAutocompleteElement({});
     pac.style.display = "block";
     pac.style.width = "100%";
+    pac.style.backgroundColor = "Menu";
 
     try {
       (pac as any).placeholder = "Find a stockist";

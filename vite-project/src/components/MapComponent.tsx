@@ -8,30 +8,22 @@ const containerStyle: React.CSSProperties = {
   height: "400px",
   justifySelf: "center",
 };
-
 interface Props {
   isLoaded: boolean;
 }
 function getLatLngLiteral(pos: any): google.maps.LatLngLiteral {
   if (!pos) return { lat: 0, lng: 0 };
-
-  // CASE 1: It's already a LatLngLiteral (numbers)
   if (typeof pos.lat === "number" && typeof pos.lng === "number") {
     return { lat: pos.lat, lng: pos.lng };
   }
-
-  // CASE 2: It's a LatLng (functions)
   if (typeof pos.lat === "function" && typeof pos.lng === "function") {
     return { lat: pos.lat(), lng: pos.lng() };
   }
-
-  // CASE 3: Something weird, fallback
   return { lat: 0, lng: 0 };
 }
+
 function MapComponent({ isLoaded }: Props) {
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
-  const [searchBox, setSearchBox] =
-    React.useState<google.maps.places.Autocomplete | null>(null);
   const [center, setCenter] = useState({ lat: 0, lng: 0 });
   const [activeMarker, setActiveMarker] = useState({ lat: 0, lng: 0 });
   const [infoWindowContent, setInfoWindowContent] = useState<string | null>(
@@ -40,8 +32,7 @@ function MapComponent({ isLoaded }: Props) {
   const [markerLocations] = useState<
     google.maps.marker.AdvancedMarkerElement[]
   >([]);
-  const [shopMarker, setShopMarker] =
-    useState<google.maps.marker.AdvancedMarkerElement | null>(null);
+
   const geocoderRef = useRef<google.maps.Geocoder | null>(null);
   const DEFAULT_ADDRESS = "14 Lackey St, Summer Hill NSW";
   const mapId = import.meta.env.VITE_GOOGLE_MAP_ID as string;
@@ -56,7 +47,7 @@ function MapComponent({ isLoaded }: Props) {
   const handlePlaceSelected = async (lat: any, lng: any) => {
     if (!lat || !lng || !globalThis.google) return;
     let shortestDistance: number = Number.MAX_SAFE_INTEGER;
-    let closestMarker: google.maps.marker.AdvancedMarkerElement | undefined;
+    let closestMarker: google.maps.marker.AdvancedMarkerElement | null = null;
     for (const element of markerLocations) {
       const location = {
         lat: element.position?.lat ?? 0,
@@ -134,7 +125,7 @@ function MapComponent({ isLoaded }: Props) {
 
           markerLocations.push(marker);
 
-          marker.addListener("mouseover", () => {
+          marker.addListener("click", () => {
             setActiveMarker(pos);
             setInfoWindowContent(`
               <div>
@@ -151,10 +142,6 @@ function MapComponent({ isLoaded }: Props) {
 
     fetchData();
   }, [isLoaded, map]);
-
-  useEffect(() => {
-    if (!map || !searchBox) return;
-  }, [map, searchBox, handlePlaceSelected]);
 
   const onLoad = React.useCallback((mapInstance: google.maps.Map) => {
     setMap(mapInstance);

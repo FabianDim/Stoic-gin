@@ -3,12 +3,12 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { bottleShopsOnMap } from "@/constants/StoicLocations";
-import { h6 } from "framer-motion/client";
+
 export function LocationLists() {
   return (
     <Box
+      maxWidth={{ sm: 99, md: "50%" }}
       sx={{
-        maxWidth: "50%",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",

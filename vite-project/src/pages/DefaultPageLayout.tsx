@@ -1,5 +1,5 @@
 import Banner from "@/components/Banner";
-import { AppBar, Box } from "@mui/material";
+import { Box } from "@mui/material";
 interface DefaultLayoutProps {
   children: React.ReactNode;
 }
