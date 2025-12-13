@@ -8,6 +8,7 @@ import Gallery from "@/components/Gallery";
 import StoicJourney2 from "@/assets/GalleryImages/stoic-journeys-2.png";
 import LandingQuote from "@/components/LandingQuotes";
 import ClearBottle from "@/assets/Bottle_photo.png";
+import BuyNowButton from "@/components/BuyNowButton";
 
 function LandingPage() {
   const galleryComponents = [
@@ -89,8 +90,8 @@ function LandingPage() {
               src={AwardsImage}
               alt="Awards"
               sx={{
-                height: { md: "auto", xs: "30%" },
-                width: { md: "40%", xs: "100%" },
+                height: { md: "auto", xs: "100%" },
+                width: { md: "auto", xs: "100%" },
                 aspectRatio: "21/9",
               }}
             />
@@ -118,10 +119,8 @@ function LandingPage() {
               </Typography>
             </Box>
             <Box>
-              <Button sx={{ backgroundColor: "Menu" }}>
-                <Typography>BUY NOW ONLINE</Typography>
-              </Button>
-            </Box>  
+              <BuyNowButton />
+            </Box>
           </Box>
         </Box>
       </Box>

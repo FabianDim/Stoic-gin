@@ -22,6 +22,7 @@ export const bottleShops = [
   { name: "Vine Wine", location: "Redfern" },
 ];
 export interface BottleShopOnMap {
+  id: number;
   name: string;
   suburb: string;
   address: string;
@@ -29,8 +30,9 @@ export interface BottleShopOnMap {
   state: "NSW";
   country: "Australia";
 }
-export const bottleShopsOnMap: BottleShopOnMap[] = [
-  {
+export const bottleShopsOnMap: Record<number, BottleShopOnMap> = {
+  1: {
+    id: 1,
     name: "Lock Stock and Bottle",
     suburb: "Abbotsford",
     address: "553 Great North Rd, Abbotsford NSW 2046",
@@ -38,7 +40,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  2: {
+    id: 2,
     name: "Just Liquor Cellars",
     suburb: "Ashfield",
     address: "281 Liverpool Rd, Ashfield NSW 2131",
@@ -46,7 +49,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  3: {
+    id: 3,
     name: "Cabarita Cellars",
     suburb: "Concord",
     address: "24 Cabarita Rd, Cabarita NSW 2137",
@@ -54,7 +58,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  4: {
+    id: 4,
     name: "Liquor on King",
     suburb: "Newtown",
     address: "283 King St, Newtown NSW 2042",
@@ -62,7 +67,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  5: {
+    id: 5,
     name: "Platinum Liquor",
     suburb: "Bellevue Hill",
     address: "25A Bellevue Rd, Bellevue Hill NSW 2023",
@@ -70,7 +76,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  6: {
+    id: 6,
     name: "Super Cellars (Lamonica)",
     suburb: "Haberfield",
     address: "185 Ramsay St, Haberfield NSW 2045",
@@ -78,7 +85,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  7: {
+    id: 7,
     name: "Native Drops",
     suburb: "Bondi Beach",
     address: "19–23 O'Brien St, Bondi Beach NSW 2026",
@@ -86,7 +94,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  8: {
+    id: 8,
     name: "Chiswick Cellars",
     suburb: "Chiswick",
     address: "45 Blackwall Point Rd, Chiswick NSW 2046",
@@ -94,7 +103,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  9: {
+    id: 9,
     name: "Strand Cellars",
     suburb: "Croydon",
     address: "12 The Strand, Croydon NSW 2132",
@@ -102,7 +112,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  10: {
+    id: 10,
     name: "Amatos Liquor Mart",
     suburb: "Leichhardt",
     address: "2/267 Norton St, Leichhardt NSW 2040",
@@ -110,7 +121,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  11: {
+    id: 11,
     name: "Sessions",
     suburb: "Leichhardt",
     address: "137 Norton St, Leichhardt NSW 2040",
@@ -118,7 +130,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  12: {
+    id: 12,
     name: "Stanmore Cellars",
     suburb: "Stanmore",
     address: "161 Cambridge St, Stanmore NSW 2048",
@@ -126,7 +139,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  13: {
+    id: 13,
     name: "Platinum Liquor",
     suburb: "North Strathfield",
     address: "169 Concord Rd, North Strathfield NSW 2137",
@@ -134,7 +148,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  14: {
+    id: 14,
     name: "Glebe Liquor",
     suburb: "Glebe",
     address: "337 Glebe Point Rd, Glebe NSW 2037",
@@ -142,7 +157,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  15: {
+    id: 15,
     name: "Roma Vino",
     suburb: "North Epping",
     address: "3/30 Roma St, North Epping NSW 2121",
@@ -150,7 +166,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  16: {
+    id: 16,
     name: "Gladesville Cellarbrations",
     suburb: "Gladesville",
     address: "32 Pittwater Rd, Gladesville NSW 2111",
@@ -158,7 +175,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  17: {
+    id: 17,
     name: "Balmain Wine Shop",
     suburb: "Balmain",
     address: "292 Darling St, Balmain NSW 2041",
@@ -166,7 +184,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  18: {
+    id: 18,
     name: "Native Drops",
     suburb: "Surry Hills",
     address: "479 Crown St, Surry Hills NSW 2010",
@@ -174,7 +193,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  19: {
+    id: 19,
     name: "Union Wine Cellars",
     suburb: "Rozelle",
     address: "A03/120 Terry St, Rozelle NSW 2039",
@@ -182,7 +202,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  20: {
+    id: 20,
     name: "Chippendale Cellars",
     suburb: "Chippendale",
     address: "114 Abercrombie St, Chippendale NSW 2008",
@@ -190,7 +211,8 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-  {
+  21: {
+    id: 21,
     name: "Vine Wine",
     suburb: "Redfern",
     address: "Shop 1, Moore Park Gardens, 780 Bourke St, Redfern NSW 2016",
@@ -198,7 +220,7 @@ export const bottleShopsOnMap: BottleShopOnMap[] = [
     state: "NSW",
     country: "Australia",
   },
-];
+};
 
 export const suburbs = [
   "Abbotsford",
