@@ -13,7 +13,12 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(__dirname, "./client/src"),
+    },
+  },
+  server: {
+    proxy: {
+      "/api": "http://localhost:5000",
     },
   },
 });
