@@ -1,4 +1,4 @@
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import DefaultLayout from "./DefaultPageLayout";
 import AwardsImage from "@/assets/wsc.png";
 import StoicJourney from "@/assets/stoic-journeys-2.png";

@@ -11,6 +11,8 @@ const containerStyle: React.CSSProperties = {
 interface Props {
   isLoaded: boolean;
 }
+
+
 function getLatLngLiteral(pos: any): google.maps.LatLngLiteral {
   if (!pos) return { lat: 0, lng: 0 };
   if (typeof pos.lat === "number" && typeof pos.lng === "number") {
