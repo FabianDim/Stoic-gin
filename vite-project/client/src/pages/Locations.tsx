@@ -7,7 +7,6 @@ import BuyNowButton from "@/components/BuyNowButton";
 import Divider from "@mui/material/Divider";
 const libraries: ("places" | "geometry")[] = ["places", "geometry"];
 import KeyboardDoubleArrowDownTwoToneIcon from "@mui/icons-material/KeyboardDoubleArrowDownTwoTone";
-import { Keyboard } from "@mui/icons-material";
 
 export function Locations() {
   const apiKey = import.meta.env.VITE_GOOGLE_MAP_API_KEY as string;
