@@ -5,6 +5,7 @@ import Locations from "./pages/Locations";
 import ConnectToUs from "./pages/Connect";
 import StoreFront from "./pages/StoreFront";
 import StoicGinProductPage from "./pages/ItemPages/GinProductPage";
+
 function App() {
   return (
     <Routes>

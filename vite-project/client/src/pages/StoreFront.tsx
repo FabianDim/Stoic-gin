@@ -30,7 +30,9 @@ function StoreFront() {
       <Box>
         <Typography variant="h1">-Stoic Store-</Typography>
       </Box>
-      <Box>{itemCards()}</Box>
+      <Box >
+        {itemCards()}
+      </Box>
     </DefaultLayout>
   );
 }

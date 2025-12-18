@@ -12,7 +12,6 @@ interface Props {
   isLoaded: boolean;
 }
 
-
 function getLatLngLiteral(pos: any): google.maps.LatLngLiteral {
   if (!pos) return { lat: 0, lng: 0 };
   if (typeof pos.lat === "number" && typeof pos.lng === "number") {
@@ -25,6 +24,7 @@ function getLatLngLiteral(pos: any): google.maps.LatLngLiteral {
 }
 
 function MapComponent({ isLoaded }: Props) {
+  return;
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
   const [center, setCenter] = useState({ lat: 0, lng: 0 });
   const [activeMarker, setActiveMarker] = useState({ lat: 0, lng: 0 });
@@ -37,7 +37,7 @@ function MapComponent({ isLoaded }: Props) {
 
   const geocoderRef = useRef<google.maps.Geocoder | null>(null);
   const DEFAULT_ADDRESS = "14 Lackey St, Summer Hill NSW";
-  //const mapId = import.meta.env.VITE_GOOGLE_MAP_ID as string;
+  const mapId = import.meta.env.VITE_GOOGLE_MAP_ID as string;
 
   useEffect(() => {
     if (!isLoaded || globalThis.window === undefined) return;
