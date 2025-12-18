@@ -21,6 +21,7 @@ function Banner() {
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
+  const [windowSmall, setWindowSmall] = React.useState<boolean>(false);
 
   const animation = {
     initial: { opacity: 0 },
@@ -28,6 +29,14 @@ function Banner() {
     transition: { duration: 1, delay: 0 },
     viewport: { once: true },
   };
+
+  globalThis.addEventListener("resize", () => {
+    if (globalThis.innerWidth < 1158) {
+      setWindowSmall(true);
+    } else {
+      setWindowSmall(false);
+    }
+  });
 
   const handleClose = () => {
     setAnchorEl(null);
@@ -46,7 +55,18 @@ function Banner() {
             <Box display={"flex"} sx={{ alignContent: "center" }}>
               <IconButton
                 disableRipple
-                sx={{ gap: "10px", alignContent: "center", color: "black" }}
+                sx={{
+                  gap: "10px",
+                  alignContent: "center",
+                  color: "black",
+                  ":hover": {
+                    transition: "transform 0.2s ease, color 0.3s ease",
+                    color: "grey",
+                  },
+                }}
+                onClick={() => {
+                  navigate("/");
+                }}
               >
                 <Box
                   component="img"
@@ -85,7 +105,7 @@ function Banner() {
                 <MenuItem onClick={() => navigate("/")}>Why Stoic?</MenuItem>
                 <MenuItem onClick={() => navigate("/")}>More...</MenuItem>
                 <Button
-                  onClick={() => navigate("/")}
+                  onClick={() => navigate("/store")}
                   sx={{
                     display: "flex",
                     alignSelf: "center",
@@ -103,6 +123,7 @@ function Banner() {
               sx={{
                 display: { xs: "none", md: "flex", gap: "20px" },
                 flexDirection: { sm: "column", md: "row" },
+                overflow: "hidden",
               }}
             >
               <Button
@@ -133,7 +154,16 @@ function Banner() {
               <Button onClick={() => navigate("/")} sx={{ color: "#2B2B2B" }}>
                 Why Stoic?
               </Button>
-              <BuyNowButton></BuyNowButton>
+              {windowSmall ? (
+                <Button
+                  onClick={() => navigate("/store")}
+                  sx={{ color: "#2B2B2B" }}
+                >
+                  Buy Now
+                </Button>
+              ) : (
+                <BuyNowButton></BuyNowButton>
+              )}
             </Box>
             <Box sx={{ flexGrow: 0, display: { md: "flex" } }}>
               <IconButton sx={{ padding: "9px" }}>

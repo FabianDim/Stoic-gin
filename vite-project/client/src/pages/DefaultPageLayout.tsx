@@ -1,5 +1,6 @@
 import Banner from "@/components/Banner";
 import { Box } from "@mui/material";
+import "react-slideshow-image/dist/styles.css";
 interface DefaultLayoutProps {
   children: React.ReactNode;
 }

@@ -32,6 +32,7 @@ function ItemCard({
           padding: 5,
           minHeight: "30%",
           aspectRatio: 1,
+          flexShrink: 0,
           transition: "transform 0.2s ease, box-shadow 0.2s ease",
           ":hover": {
             transform: "translate(-4px, 4px)",
@@ -41,7 +42,13 @@ function ItemCard({
         }}
       >
         <Box component="img" src={image ?? ""} sx={{ marginRight: 4 }} />
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+          }}
+        >
           <Box>
             <Typography variant="h3">{title ?? ""}</Typography>
           </Box>
