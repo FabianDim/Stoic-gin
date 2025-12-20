@@ -1,13 +1,10 @@
-import { Box, Button, Divider, Typography } from "@mui/material";
-import { Fade } from "react-slideshow-image";
+import { Box, Divider, Typography } from "@mui/material";
 import "react-slideshow-image/dist/styles.css";
-import MouseOverZoomImage from "./MouseOverZoomImage";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import XIcon from "@mui/icons-material/X";
 import PinterestIcon from "@mui/icons-material/Pinterest";
-import GoogleIcon from "@mui/icons-material/Google";
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import NumberField from "./NumberField";
+import AddToCartButton from "./AddToCartButton";
 
 interface ProductPageInfo {
   title: string;
@@ -81,7 +78,7 @@ function ProductPageInfo({
           sx={{
             paddingTop: 2,
             gap: 2,
-            maxWidth: { md: "10vw", xs: "100%" },
+            maxWidth: { md: "12vw", xs: "100%" },
             display: "flex",
             flexDirection: "column",
           }}
@@ -93,14 +90,7 @@ function ProductPageInfo({
             min={1}
             max={100}
           />
-          <Button
-            sx={{
-              backgroundColor: "menu",
-            }}
-          >
-            <AddShoppingCartIcon />
-            Add to Cart
-          </Button>
+          <AddToCartButton />
         </Box>
       </Box>
     </Box>

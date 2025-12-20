@@ -1,7 +1,5 @@
-import React from "react";
-import { Box, Divider } from "@mui/material";
+import { Box, Divider, Typography } from "@mui/material";
 import DefaultLayout from "../DefaultPageLayout";
-import { Fade } from "react-slideshow-image";
 import ClearBottle from "@/assets/Bottle_photo.png";
 import OrangeCockTail from "@/assets/orange-cocktail.png";
 import "react-slideshow-image/dist/styles.css";
@@ -9,7 +7,7 @@ import SlideShow from "@/components/SlideShow";
 import LimeImage from "@/assets/stoic-lime.png";
 import Orange2 from "@/assets/stoic-orange2.png";
 import Negroni from "@/assets/stoic-negroni.png";
-import { ProductInfo } from "@/constants/StoicProducts";
+import Products from "@/constants/StoicProducts.json";
 import ProductPageInfo from "@/components/ProducPageInfo";
 
 function StoicGinProductPage() {
@@ -20,47 +18,49 @@ function StoicGinProductPage() {
     Negroni,
     Orange2,
   ];
+  try {
+    const stoicProducts = Products?.[0];
+    const extendedDescription: string = stoicProducts.extendedDescription ?? "";
 
-  const stoicProducts = ProductInfo["Stoic Gin"];
-
-  const extendedDescription = ProductInfo["Stoic Gin"].extendedDescription;
-
-  return (
-    <DefaultLayout>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "93vh",
-          justifyContent: "center",
-        }}
-      >
+    return (
+      <DefaultLayout>
         <Box
           sx={{
             display: "flex",
-            flexDirection: { xs: "column-reverse", md: "row" },
+            flexDirection: "column",
+            minHeight: "93vh",
+            justifyContent: "center",
           }}
         >
-          <SlideShow slideShowImages={slideShowImages} />
-          <ProductPageInfo
-            title={`-${stoicProducts.name}-`}
-            price={stoicProducts.price}
-            size={stoicProducts.size}
-            abv={stoicProducts.abv}
-            shippingInfo={stoicProducts.shippingInfo}
-          />
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column-reverse", md: "row" },
+            }}
+          >
+            <SlideShow slideShowImages={slideShowImages} />
+            <ProductPageInfo
+              title={`-${stoicProducts.name}-`}
+              price={stoicProducts.price}
+              size={stoicProducts.size}
+              abv={stoicProducts.abv}
+              shippingInfo={stoicProducts.shippingInfo}
+            />
+          </Box>
         </Box>
-      </Box>
-      <Divider></Divider>
-      <Box>
-        {extendedDescription.split("\n").map((line, index) => (
-          <p key={index} style={{ whiteSpace: "pre-wrap" }}>
-            {line}
-          </p>
-        ))}
-      </Box>
-    </DefaultLayout>
-  );
+        <Divider></Divider>
+        <Box>
+          {extendedDescription.split("\n").map((line, index) => (
+            <Typography key={index} style={{ whiteSpace: "pre-wrap" }}>
+              {line}
+            </Typography>
+          ))}
+        </Box>
+      </DefaultLayout>
+    );
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 export default StoicGinProductPage;

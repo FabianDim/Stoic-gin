@@ -1,4 +1,5 @@
 import { Box, Button, Card, Typography } from "@mui/material";
+import AddToCartButton from "./AddToCartButton";
 
 interface StoreItemCardProps {
   title?: string;
@@ -9,6 +10,7 @@ interface StoreItemCardProps {
   onClick?: (page: string) => void; // navigate
   location: string;
   onAddToCart?: () => void; // optional: cart handler
+  itemId?: number;
 }
 
 function ItemCard({
@@ -20,6 +22,7 @@ function ItemCard({
   location,
   onClick,
   onAddToCart,
+  itemId,
 }: StoreItemCardProps) {
   return (
     <Box onClick={() => onClick?.(location)}>
@@ -59,15 +62,7 @@ function ItemCard({
             <Typography>{itemDetails ?? ""}</Typography>
             <Typography variant="h4">{`$${price ?? ""}`}</Typography>
           </Box>
-          <Button
-            sx={{ backgroundColor: "menu" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onAddToCart?.();
-            }}
-          >
-            Add To Cart
-          </Button>
+          <AddToCartButton itemId={itemId} quantity={1}  />
         </Box>
       </Card>
     </Box>
