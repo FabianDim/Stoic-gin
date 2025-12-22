@@ -5,6 +5,7 @@ import XIcon from "@mui/icons-material/X";
 import PinterestIcon from "@mui/icons-material/Pinterest";
 import NumberField from "./NumberField";
 import AddToCartButton from "./AddToCartButton";
+import { useState } from "react";
 
 interface ProductPageInfo {
   title: string;
@@ -25,6 +26,8 @@ function ProductPageInfo({
     color: "inherit",
     textDecoration: "none",
   };
+
+  const [productAmount, setProductAmount] = useState<number | null>(1);
 
   return (
     <Box sx={{ padding: 4, display: "flex", flexDirection: "column", gap: 4 }}>
@@ -47,7 +50,7 @@ function ProductPageInfo({
         <Box maxWidth={{ md: "50%", xs: "100%" }}>
           <Typography> {shippingInfo ?? ""}</Typography>
         </Box>
-        <Box sx={{ display: "flex" }}>
+        <Box sx={{ display: "flex", gap: 4 }}>
           <a
             target="_blank"
             style={linkStyle}
@@ -89,8 +92,9 @@ function ProductPageInfo({
             defaultValue={1}
             min={1}
             max={100}
+            onValueChange={(value) => setProductAmount(value)}
           />
-          <AddToCartButton />
+          <AddToCartButton quantity={productAmount ?? 1} />
         </Box>
       </Box>
     </Box>

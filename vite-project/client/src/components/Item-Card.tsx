@@ -1,4 +1,4 @@
-import { Box, Button, Card, Typography } from "@mui/material";
+import { Box, Card, Typography } from "@mui/material";
 import AddToCartButton from "./AddToCartButton";
 
 interface StoreItemCardProps {
@@ -23,7 +23,7 @@ function ItemCard({
   onClick,
   onAddToCart,
   itemId,
-}: StoreItemCardProps) {
+}: Readonly<StoreItemCardProps>) {
   return (
     <Box onClick={() => onClick?.(location)}>
       <Card
@@ -62,7 +62,7 @@ function ItemCard({
             <Typography>{itemDetails ?? ""}</Typography>
             <Typography variant="h4">{`$${price ?? ""}`}</Typography>
           </Box>
-          <AddToCartButton itemId={itemId} quantity={1}  />
+          <AddToCartButton itemId={itemId} quantity={1} />
         </Box>
       </Card>
     </Box>

@@ -8,7 +8,7 @@ function DefaultLayout({ children }: Readonly<DefaultLayoutProps>) {
   return (
     <Box sx={{ minHeight: "100vh" }}>
       <Banner></Banner>
-      {children}
+      <Box sx={{ flexGrow: 1 }}>{children}</Box>
     </Box>
   );
 }

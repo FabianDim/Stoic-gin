@@ -51,12 +51,13 @@ function LandingPage() {
     <DefaultLayout>
       <Box
         sx={{
+          minHeight: { xs: "calc(100vh - 56px)", md: "calc(100vh - 64px)" },
           backgroundImage: `url(${StoicJourney})`,
           backgroundRepeat: "no-repeat",
           backgroundSize: "cover",
-          minHeight: "94vh",
+          backgroundPosition: "center",
           display: "flex",
-          alignContent: "center",
+          alignItems: "center",
           justifyContent: "center",
         }}
       >

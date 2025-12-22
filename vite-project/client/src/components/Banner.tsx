@@ -8,12 +8,12 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import ShoppingCartTwoToneIcon from "@mui/icons-material/ShoppingCartTwoTone";
 import StoicLogo from "../assets/StoicLogo.png";
 import { useNavigate } from "react-router-dom";
 import React from "react";
 import { motion } from "framer-motion";
 import BuyNowButton from "./BuyNowButton";
+import ShoppingCart from "@/components/cart/ShoppingCart.tsx";
 
 function Banner() {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -41,10 +41,11 @@ function Banner() {
   const handleClose = () => {
     setAnchorEl(null);
   };
+
   const open = Boolean(anchorEl);
   return (
     <Box>
-      <AppBar position="static">
+      <AppBar position="static" sx={{ flex: "0 1 auto" }}>
         <motion.div
           initial={animation.initial}
           whileInView={animation.whileInView}
@@ -165,11 +166,7 @@ function Banner() {
                 <BuyNowButton></BuyNowButton>
               )}
             </Box>
-            <Box sx={{ flexGrow: 0, display: { md: "flex" } }}>
-              <IconButton sx={{ padding: "9px" }}>
-                <ShoppingCartTwoToneIcon fontSize="large" />
-              </IconButton>
-            </Box>
+            <ShoppingCart />
           </Toolbar>
         </motion.div>
       </AppBar>
