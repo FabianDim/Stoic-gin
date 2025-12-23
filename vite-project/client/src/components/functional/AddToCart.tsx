@@ -4,8 +4,10 @@ export function addToCart(itemId: number, quantity: number) {
 
   if (!itemId || quantity <= 0) return;
 
-  if(localStorage.getItem("stoic-cart")) {
-    const existingItemIndex = cart.findIndex((item: { itemId: number }) => item.itemId === itemId);
+  if (localStorage.getItem("stoic-cart")) {
+    const existingItemIndex = cart.findIndex(
+      (item: { itemId: number }) => item.itemId === itemId
+    );
     if (existingItemIndex !== -1) {
       cart[existingItemIndex].quantity += quantity;
       localStorage.setItem("stoic-cart", JSON.stringify(cart));

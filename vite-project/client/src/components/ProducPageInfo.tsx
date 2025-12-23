@@ -13,6 +13,7 @@ interface ProductPageInfo {
   size?: string;
   abv?: string;
   shippingInfo?: string;
+  itemId: number;
 }
 
 function ProductPageInfo({
@@ -21,6 +22,7 @@ function ProductPageInfo({
   size,
   abv,
   shippingInfo,
+  itemId,
 }: Readonly<ProductPageInfo>) {
   const linkStyle = {
     color: "inherit",
@@ -94,7 +96,7 @@ function ProductPageInfo({
             max={100}
             onValueChange={(value) => setProductAmount(value)}
           />
-          <AddToCartButton quantity={productAmount ?? 1} />
+          <AddToCartButton itemId={itemId} quantity={productAmount ?? 1} />
         </Box>
       </Box>
     </Box>

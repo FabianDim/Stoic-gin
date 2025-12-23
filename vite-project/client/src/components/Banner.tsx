@@ -42,6 +42,8 @@ function Banner() {
     setAnchorEl(null);
   };
 
+  const handleCartHover = () => {};
+
   const open = Boolean(anchorEl);
   return (
     <Box>

@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import DefaultLayout from "./DefaultPageLayout";
 import ItemCard from "@/components/Item-Card";
-import { ProductInfo } from "@/constants/StoicProducts";
+import { productsById } from "@/constants/StoicProducts.ts";
 import { useNavigate } from "react-router-dom";
 
 function StoreFront() {
@@ -11,10 +11,10 @@ function StoreFront() {
   };
 
   const itemCards = () => {
-    return Object.entries(ProductInfo).map(([key, value]) => (
+    return Object.entries(productsById).map(([key, value]) => (
       <ItemCard
         key={key}
-        title={key}
+        title={value.name}
         price={value.price}
         image={value.image}
         itemDetails={`${value.size}, ${value.abv}ABV`}
@@ -30,9 +30,7 @@ function StoreFront() {
       <Box>
         <Typography variant="h1">-Stoic Store-</Typography>
       </Box>
-      <Box >
-        {itemCards()}
-      </Box>
+      <Box>{itemCards()}</Box>
     </DefaultLayout>
   );
 }

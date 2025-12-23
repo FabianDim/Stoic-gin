@@ -4,7 +4,7 @@ import AddToCartButton from "./AddToCartButton";
 interface StoreItemCardProps {
   title?: string;
   image?: string;
-  price?: string;
+  price?: number;
   itemDetails?: string;
   description?: string;
   onClick?: (page: string) => void; // navigate

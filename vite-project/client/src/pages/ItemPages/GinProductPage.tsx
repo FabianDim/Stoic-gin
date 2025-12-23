@@ -9,6 +9,7 @@ import Orange2 from "@/assets/stoic-orange2.png";
 import Negroni from "@/assets/stoic-negroni.png";
 import Products from "@/constants/StoicProducts.json";
 import ProductPageInfo from "@/components/ProducPageInfo";
+import { productsById } from "@/constants/StoicProducts";
 
 function StoicGinProductPage() {
   const slideShowImages = [
@@ -19,7 +20,7 @@ function StoicGinProductPage() {
     Orange2,
   ];
   try {
-    const stoicProducts = Products?.[0];
+    const stoicProducts = productsById?.[1];
     const extendedDescription: string = stoicProducts.extendedDescription ?? "";
 
     return (
@@ -45,6 +46,7 @@ function StoicGinProductPage() {
               size={stoicProducts.size}
               abv={stoicProducts.abv}
               shippingInfo={stoicProducts.shippingInfo}
+              itemId={stoicProducts.id}
             />
           </Box>
         </Box>

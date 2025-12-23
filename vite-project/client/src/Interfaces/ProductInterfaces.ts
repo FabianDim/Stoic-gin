@@ -1,6 +1,7 @@
 export interface CartHoverDetails {
-  Title: string;
-  Amount: number;
-  Image: string;
+  title: string;
+  amount?: number;
+  image: string;
   price: number;
+  itemId: number;
 }

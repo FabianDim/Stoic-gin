@@ -1,12 +1,7 @@
 import { Alert, Snackbar } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 
-interface AddToAndUpdateCartProps {
-  itemId: number;
-  quantity: number;
-}
-
-function DeleteFromCart({ itemId, quantity }: Readonly<AddToAndUpdateCartProps>) {
+function DeleteFromCart(itemId: number, quantity: number, all?: boolean) {
   const cart = JSON.parse(localStorage.getItem("stoic-cart") || "[]");
   const alert = (
     <Snackbar open={true} autoHideDuration={3000}>
@@ -16,15 +11,17 @@ function DeleteFromCart({ itemId, quantity }: Readonly<AddToAndUpdateCartProps>)
     </Snackbar>
   );
 
-    if(localStorage.getItem("stoic-cart")) {
-    const existingItemIndex = cart.findIndex((item: { itemId: number }) => item.itemId === itemId);
+  if (localStorage.getItem("stoic-cart")) {
+    const existingItemIndex = cart.findIndex(
+      (item: { itemId: number }) => item.itemId === itemId
+    );
     if (existingItemIndex !== -1) {
       cart[existingItemIndex].quantity -= quantity;
       localStorage.setItem("stoic-cart", JSON.stringify(cart));
       return;
     }
   }
-  if (itemId) {
+  if (all) {
     localStorage.removeItem("stoic-cart");
     return alert;
   }
