@@ -8,7 +8,16 @@ function DefaultLayout({ children }: Readonly<DefaultLayoutProps>) {
   return (
     <Box sx={{ minHeight: "100vh" }}>
       <Banner></Banner>
-      <Box sx={{ flexGrow: 1 }}>{children}</Box>
+      <Box
+        sx={{
+          flexGrow: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "stretch",
+        }}
+      >
+        {children}
+      </Box>
     </Box>
   );
 }

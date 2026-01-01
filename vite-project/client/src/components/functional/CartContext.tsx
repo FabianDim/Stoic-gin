@@ -1,0 +1,85 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+export type StoredCartItem = { itemId: number; quantity: number };
+
+type CartContextValue = {
+  cart: StoredCartItem[];
+  addToCart: (itemId: number, quantity?: number) => void;
+  removeFromCart: (itemId: number) => void;
+  setQty: (itemId: number, quantity: number) => void;
+  clearCart: () => void;
+  itemCount: number;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+function readCart(): StoredCartItem[] {
+  try {
+    const raw = localStorage.getItem("stoic-cart");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function CartProvider({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const [cart, setCart] = useState<StoredCartItem[]>(() => readCart());
+
+  useEffect(() => {
+    localStorage.setItem("stoic-cart", JSON.stringify(cart));
+  }, [cart]);
+
+  const addToCart = (itemId: number, quantity: number = 1) => {
+    if (!itemId || quantity <= 0) return;
+
+    setCart((prev) => {
+      const idx = prev.findIndex((i) => i.itemId === itemId);
+      if (idx !== -1) {
+        const next = [...prev];
+        next[idx] = { ...next[idx], quantity: next[idx].quantity + quantity };
+        return next;
+      }
+      return [...prev, { itemId, quantity }];
+    });
+  };
+
+  const removeFromCart = (itemId: number) => {
+    setCart((prev) => prev.filter((i) => i.itemId !== itemId));
+  };
+
+  const setQty = (itemId: number, quantity: number) => {
+    setCart((prev) => {
+      if (quantity <= 0) return prev.filter((i) => i.itemId !== itemId);
+      return prev.map((i) => (i.itemId === itemId ? { ...i, quantity } : i));
+    });
+  };
+
+  const clearCart = () => setCart([]);
+
+  const itemCount = useMemo(
+    () => cart.reduce((t, i) => t + i.quantity, 0),
+    [cart]
+  );
+
+  const value = useMemo(
+    () => ({ cart, addToCart, removeFromCart, setQty, clearCart, itemCount }),
+    [cart, itemCount]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used inside CartProvider");
+  return ctx;
+}

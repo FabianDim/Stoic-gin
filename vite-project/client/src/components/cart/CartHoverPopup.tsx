@@ -15,6 +15,7 @@ import CheckoutButton from "./CheckoutButton";
 import ClearIcon from "@mui/icons-material/Clear";
 import { IconButton } from "@mui/material";
 import DeleteFromCart from "../functional/DeleteFromCart";
+
 interface CartHoverProps {
   isEmpty: boolean;
   products?: CartHoverDetails[];
@@ -36,24 +37,24 @@ function CartHoverPopUp({
     Boolean(p?.image && p.title)
   );
 
-  const handleClose = () => {
-    onClose?.();
-  };
-
   return (
     <Popover
       open={isOpen ?? false}
       anchorEl={anchorEl}
-      onClose={handleClose}
+      onClose={onClose}
       anchorOrigin={{
         vertical: "bottom",
         horizontal: "left",
       }}
-      onMouseEnter={(e) => {
-        e.stopPropagation();
-      }}
     >
       <Card sx={{ display: "flex", flexDirection: "column" }}>
+        <IconButton
+          sx={{ display: "flex", justifySelf: "right", width: "fit-content" }}
+          onClick={onClose}
+        >
+          <ClearIcon />
+        </IconButton>
+
         {isEmpty ? (
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Typography>Empty Cart</Typography>
@@ -70,7 +71,7 @@ function CartHoverPopUp({
                       onClick={() => {
                         nav("/store/gin");
                       }}
-                      sx={{ width: "25px", height: "auto" }}
+                      sx={{ width: "25px", height: "auto", cursor: "pointer" }}
                     />
 
                     <Box
@@ -92,6 +93,7 @@ function CartHoverPopUp({
                       />
                     </Box>
                   </Box>
+
                   <IconButton
                     onClick={() => {
                       DeleteFromCart(product.itemId, product.amount ?? 1, true);

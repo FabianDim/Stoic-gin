@@ -3,6 +3,7 @@ import DefaultLayout from "./DefaultPageLayout";
 import ItemCard from "@/components/Item-Card";
 import { productsById } from "@/constants/StoicProducts.ts";
 import { useNavigate } from "react-router-dom";
+import PageContent from "@/components/PageContent";
 
 function StoreFront() {
   const nav = useNavigate();
@@ -27,10 +28,13 @@ function StoreFront() {
 
   return (
     <DefaultLayout>
-      <Box>
-        <Typography variant="h1">-Stoic Store-</Typography>
-      </Box>
-      <Box>{itemCards()}</Box>
+      <PageContent>
+        <Box>
+          <Typography variant="h1">-Stoic Store-</Typography>
+        </Box>
+        <Box>{itemCards()}</Box>
+      </PageContent>
+      ;
     </DefaultLayout>
   );
 }

@@ -3,6 +3,7 @@ import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import CheckIcon from "@mui/icons-material/Check";
 import React from "react";
 import { addToCart } from "@/components/functional/AddToCart";
+import { useCart } from "./functional/CartContext";
 
 export default function AddToCartButton({
   itemId,
@@ -12,7 +13,7 @@ export default function AddToCartButton({
   quantity?: number;
 }>) {
   const [open, setOpen] = React.useState(false);
-
+  const { addToCart } = useCart();
   return (
     <>
       <Button

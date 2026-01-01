@@ -2,7 +2,7 @@ import { productsById } from "@/constants/StoicProducts";
 import type { CartHoverDetails } from "@/Interfaces/ProductInterfaces";
 
 export function mapLocallyStoredCartToHover(
-  raw: JSON,
+  raw: any,
   quantity: number
 ): CartHoverDetails {
   return {
