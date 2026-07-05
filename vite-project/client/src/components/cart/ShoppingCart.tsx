@@ -14,26 +14,32 @@ function ShoppingCart({ cartItems, itemCount }: Readonly<ShoppingCartProps>) {
 
   const open = Boolean(anchorEl);
 
-  return (
-    <Box
-      onMouseEnter={(e) => setAnchorEl(e.currentTarget)}
-      onMouseLeave={() => setAnchorEl(null)}
-      onClick={(e) => setAnchorEl(e.currentTarget)}
-      sx={{
-        flexGrow: 0,
-        display: { md: "flex" },
-        alignItems: "center",
-        cursor: "pointer",
-        position: "sticky",
-      }}
-    >
-      <IconButton sx={{ padding: "9px" }}>
-        <ShoppingCartTwoToneIcon fontSize="large" />
-      </IconButton>
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    setAnchorEl((currentAnchor) =>
+      currentAnchor ? null : event.currentTarget,
+    );
+  };
 
-      {cartItems.length !== 0 && (
-        <Typography>{itemCount > 99 ? "99+" : itemCount}</Typography>
-      )}
+  return (
+    <>
+      <Box
+        onClick={handleClick}
+        sx={{
+          flexGrow: 0,
+          display: { md: "flex" },
+          alignItems: "center",
+          cursor: "pointer",
+          position: "sticky",
+        }}
+      >
+        <IconButton sx={{ padding: "9px" }}>
+          <ShoppingCartTwoToneIcon fontSize="large" />
+        </IconButton>
+
+        {cartItems.length !== 0 && (
+          <Typography>{itemCount > 99 ? "99+" : itemCount}</Typography>
+        )}
+      </Box>
 
       <CartHoverPopUp
         isEmpty={itemCount === 0}
@@ -42,7 +48,7 @@ function ShoppingCart({ cartItems, itemCount }: Readonly<ShoppingCartProps>) {
         products={cartItems}
         onClose={() => setAnchorEl(null)}
       />
-    </Box>
+    </>
   );
 }
 

@@ -9,12 +9,11 @@ import {
   ListItem,
   ListItemText,
 } from "@mui/material";
-import React from "react";
+import { useCart } from "@/components/functional/CartContext";
 import { useNavigate } from "react-router-dom";
 import CheckoutButton from "./CheckoutButton";
 import ClearIcon from "@mui/icons-material/Clear";
 import { IconButton } from "@mui/material";
-import DeleteFromCart from "../functional/DeleteFromCart";
 
 interface CartHoverProps {
   isEmpty: boolean;
@@ -32,6 +31,7 @@ function CartHoverPopUp({
   onClose,
 }: Readonly<CartHoverProps>) {
   const nav = useNavigate();
+  const { removeFromCart } = useCart();
 
   const safeProducts = (products ?? []).filter((p): p is CartHoverDetails =>
     Boolean(p?.image && p.title)
@@ -47,7 +47,10 @@ function CartHoverPopUp({
         horizontal: "left",
       }}
     >
-      <Card sx={{ display: "flex", flexDirection: "column" }}>
+      <Card
+        onClick={(event) => event.stopPropagation()}
+        sx={{ display: "flex", flexDirection: "column" }}
+      >
         <IconButton
           sx={{ display: "flex", justifySelf: "right", width: "fit-content" }}
           onClick={onClose}
@@ -96,7 +99,7 @@ function CartHoverPopUp({
 
                   <IconButton
                     onClick={() => {
-                      DeleteFromCart(product.itemId, product.amount ?? 1, true);
+                      removeFromCart(product.itemId);
                     }}
                   >
                     <ClearIcon />

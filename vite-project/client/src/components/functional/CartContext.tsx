@@ -23,7 +23,22 @@ function readCart(): StoredCartItem[] {
   try {
     const raw = localStorage.getItem("stoic-cart");
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.reduce<StoredCartItem[]>((items, item) => {
+      const itemId = Number(item?.itemId);
+      const quantity = Number(item?.quantity);
+      if (!itemId || quantity <= 0) return items;
+
+      const existingItem = items.find((i) => i.itemId === itemId);
+      if (existingItem) {
+        existingItem.quantity += quantity;
+      } else {
+        items.push({ itemId, quantity });
+      }
+
+      return items;
+    }, []);
   } catch {
     return [];
   }
