@@ -8,7 +8,6 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import StoicLogo from "../assets/StoicLogo.png";
 import { useNavigate, useLocation } from "react-router-dom";
 import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -40,7 +39,7 @@ function Banner() {
   // This makes it update correctly.
   const cartItems: CartHoverDetails[] = useMemo(() => {
     return cart.map((element: any) =>
-      mapLocallyStoredCartToHover(element, element.quantity)
+      mapLocallyStoredCartToHover(element, element.quantity),
     );
   }, [cart]);
 
@@ -87,32 +86,38 @@ function Banner() {
           transition={animation.transition}
           viewport={animation.viewport}
         >
-          <Toolbar variant="dense" sx={{ justifyContent: "space-between" }}>
-            <Box display="flex" sx={{ alignContent: "center" }}>
+          <Toolbar
+            variant="dense"
+            sx={{
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "nowrap",
+            }}
+          >
+            <Box display="flex" sx={{ alignContent: "center", flexShrink: 0 }}>
               <IconButton
                 disableRipple
                 sx={{
                   gap: "10px",
                   alignContent: "center",
                   color: titleColor,
+                  paddingLeft: 0,
+                  paddingRight: 0,
                   ":hover": {
                     color: isLanding ? "rgba(255,255,255,0.75)" : "grey",
                   },
                 }}
                 onClick={() => navigate("/")}
               >
-                {/* <Box
-                  component="img"
-                  src={StoicLogo}
-                  alt="Stoic Spirits logo"
-                  sx={{ height: 40, width: "auto" }}
-                /> */}
                 <Typography
                   variant="h4"
                   sx={{
                     fontWeight: "bold",
                     alignContent: "center",
                     color: titleColor,
+                    fontSize: { xs: "1.2rem", sm: "1.6rem", md: "2rem" },
+                    whiteSpace: "nowrap",
                   }}
                 >
                   Stoic Spirits
@@ -121,7 +126,7 @@ function Banner() {
             </Box>
 
             {/* Mobile */}
-            <Box sx={{ display: { xs: "flex", md: "none" } }}>
+            <Box sx={{ display: { xs: "flex", lg: "none" }, flexShrink: 0 }}>
               <Button sx={navButtonSx} onClick={handleClick}>
                 Menu
               </Button>
@@ -142,10 +147,14 @@ function Banner() {
             {/* Desktop */}
             <Box
               sx={{
-                display: { xs: "none", md: "flex" },
-                flexDirection: { sm: "column", md: "row" },
+                display: { xs: "none", lg: "flex" },
+                flexDirection: "row",
                 overflow: "hidden",
-                gap: 10,
+                gap: 3,
+                alignItems: "center",
+                justifyContent: "center",
+                flex: 1,
+                minWidth: 0,
               }}
             >
               <Button onClick={() => navigate("/")} sx={navButtonSx}>
@@ -173,7 +182,9 @@ function Banner() {
               )}
             </Box>
 
-            <ShoppingCart cartItems={cartItems} itemCount={itemCount} />
+            <Box sx={{ flexShrink: 0 }}>
+              <ShoppingCart cartItems={cartItems} itemCount={itemCount} />
+            </Box>
           </Toolbar>
         </motion.div>
       </AppBar>

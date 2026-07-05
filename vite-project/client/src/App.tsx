@@ -5,6 +5,7 @@ import Locations from "./pages/Locations";
 import ConnectToUs from "./pages/Connect";
 import StoreFront from "./pages/StoreFront";
 import StoicGinProductPage from "./pages/ItemPages/GinProductPage";
+import Checkout from "./pages/Checkout";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <Route path="/connect" element={<ConnectToUs />} />
       <Route path="/store" element={<StoreFront />} />
       <Route path="/store/gin" element={<StoicGinProductPage />} />
+      <Route path="/checkout" element={<Checkout />} />
     </Routes>
   );
 }

@@ -25,7 +25,14 @@ function ItemCard({
   itemId,
 }: Readonly<StoreItemCardProps>) {
   return (
-    <Box onClick={() => onClick?.(location)}>
+    <Box
+      onClick={() => onClick?.(location)}
+      sx={{
+        display: "flex",
+        minWidth: "100%",
+        justifyContent: { xs: "center", md: "flex-start" },
+      }}
+    >
       <Card
         sx={{
           display: "flex",
