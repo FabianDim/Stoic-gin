@@ -15,10 +15,9 @@ import {
 import DefaultLayout from "./DefaultPageLayout";
 import PageContent from "@/components/PageContent";
 import { useCart } from "@/components/functional/CartContext";
-import { productsById } from "@/constants/StoicProducts";
+import { productsById } from "@shared/StoicProducts";
 import type { CartHoverDetails } from "@/Interfaces/ProductInterfaces";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "@/constants/APIConstants";
 type PaymentMethod = "stripe" | "paypal";
 
 function Checkout() {
@@ -26,7 +25,8 @@ function Checkout() {
   const { cart, itemCount, clearCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe");
   const handleCheckout = async () => {
-    const res = await fetch(`${API_URL}/create-checkout-session`, {
+    console.log("Clicked the checkout with stripe button.");
+    const res = await fetch("/api/create-checkout-session", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -35,6 +35,11 @@ function Checkout() {
         cart,
       }),
     });
+
+    if (!res.ok) {
+      throw new Error(`Checkout request failed with status ${res.status}`);
+    }
+
     const data = await res.json();
     globalThis.location.href = data.url;
   };
@@ -169,26 +174,6 @@ function Checkout() {
 
                   {paymentMethod === "stripe" ? (
                     <Stack spacing={2}>
-                      <TextField label="Email" fullWidth />
-                      <TextField label="Cardholder name" fullWidth />
-                      <TextField label="Card number" fullWidth />
-                      <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={2}
-                      >
-                        <TextField
-                          label="Expiry"
-                          placeholder="MM / YY"
-                          fullWidth
-                        />
-                        <TextField label="CVC" fullWidth />
-                      </Stack>
-                      <TextField
-                        select
-                        label="Country"
-                        defaultValue="AU"
-                        fullWidth
-                      ></TextField>
                     </Stack>
                   ) : (
                     <Stack spacing={2}>
@@ -284,8 +269,7 @@ function Checkout() {
                           </Box>
                           <Typography>
                             $
-                            {(product.price * (product.amount ?? 0)).toFixed(2)}
-                            {(product.price * (product.amount ?? 0)).toFixed(2)}
+                            {Math.round((product.price * (product.amount ?? 0))).toFixed(2)}
                           </Typography>
                         </Box>
                       ))}

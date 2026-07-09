@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import DefaultLayout from "./DefaultPageLayout";
 import ItemCard from "@/components/Item-Card";
-import { productsById } from "@/constants/StoicProducts.ts";
+import { productsById } from "@shared/StoicProducts";
 import { useNavigate } from "react-router-dom";
 import PageContent from "@/components/PageContent";
 

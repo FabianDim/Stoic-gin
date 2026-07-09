@@ -18,9 +18,8 @@ export function LocationLists() {
       {Object.values(bottleShopsOnMap).map((shop) => (
         <Accordion key={shop.id}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography marginRight={1} variant="h6">{`${
-              shop.name ?? ""
-            },`}</Typography>
+            <Typography marginRight={1} variant="h6">{`${shop.name ?? ""
+              },`}</Typography>
             <Typography fontWeight={"bold"} variant="h6">
               {" "}
               {`${shop.suburb ?? ""}`}
@@ -28,9 +27,8 @@ export function LocationLists() {
           </AccordionSummary>
           <AccordionDetails
             sx={{ alignItems: "flex-start", display: "flex" }}
-          >{`${shop.address ?? ""}, ${shop.suburb}, ${shop.postcode}, ${
-            shop.state
-          }`}</AccordionDetails>
+          >{`${shop.address ?? ""}, ${shop.suburb}, ${shop.postcode}, ${shop.state
+            }`}</AccordionDetails>
         </Accordion>
       ))}
     </Box>

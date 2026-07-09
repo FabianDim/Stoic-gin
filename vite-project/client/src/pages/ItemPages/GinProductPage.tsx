@@ -7,9 +7,8 @@ import SlideShow from "@/components/SlideShow";
 import LimeImage from "@/assets/stoic-lime.png";
 import Orange2 from "@/assets/stoic-orange2.png";
 import Negroni from "@/assets/stoic-negroni.png";
-import Products from "@/constants/StoicProducts.json";
 import ProductPageInfo from "@/components/ProducPageInfo";
-import { productsById } from "@/constants/StoicProducts";
+import { productsById } from "@shared/StoicProducts";
 import PageContent from "@/components/PageContent";
 
 function StoicGinProductPage() {

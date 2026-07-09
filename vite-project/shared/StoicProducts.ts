@@ -1,9 +1,8 @@
-import BottlePhoto from "@/assets/Bottle_photo.png";
 export const productsById = {
   1: {
     id: 1,
     name: "Stoic Gin",
-    image: BottlePhoto,
+    image: "/src/assets/Bottle_photo.png",
     extendedDescription: "....",
     shortDescription: "Local gin with international awards.",
     shippingInfo:

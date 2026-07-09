@@ -1,4 +1,4 @@
-import { productsById } from "@/constants/StoicProducts";
+import { productsById } from "@shared/StoicProducts";
 import type { CartHoverDetails } from "@/Interfaces/ProductInterfaces";
 
 export function mapLocallyStoredCartToHover(
