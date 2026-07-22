@@ -1,5 +1,6 @@
 import { Box, Card, Typography } from "@mui/material";
 import AddToCartButton from "./AddToCartButton";
+import { resolveProductImage } from "@/utilities/resolveProductImage";
 
 interface StoreItemCardProps {
   title?: string;
@@ -24,6 +25,8 @@ function ItemCard({
   onAddToCart,
   itemId,
 }: Readonly<StoreItemCardProps>) {
+  const resolvedImage = resolveProductImage(image);
+
   return (
     <Box
       onClick={() => onClick?.(location)}
@@ -51,7 +54,7 @@ function ItemCard({
           },
         }}
       >
-        <Box component="img" src={image ?? ""} sx={{ marginRight: 4 }} />
+        <Box component="img" src={resolvedImage} sx={{ marginRight: 4 }} />
         <Box
           sx={{
             display: "flex",

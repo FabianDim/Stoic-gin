@@ -2,7 +2,7 @@ export const productsById = {
   1: {
     id: 1,
     name: "Stoic Gin",
-    image: "/src/assets/Bottle_photo.png",
+    image: "@/assets/Bottle_photo.png",
     extendedDescription: "....",
     shortDescription: "Local gin with international awards.",
     shippingInfo:
@@ -12,5 +12,6 @@ export const productsById = {
     abv: "40%",
     availableForPurchase: true,
     navigationPage: "/store/gin",
+    stripeProductID: "prod_UqomcYk54pmO59",
   },
 } as const;

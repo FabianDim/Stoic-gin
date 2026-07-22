@@ -18,6 +18,7 @@ import { useCart } from "@/components/functional/CartContext";
 import { productsById } from "@shared/StoicProducts";
 import type { CartHoverDetails } from "@/Interfaces/ProductInterfaces";
 import { useNavigate } from "react-router-dom";
+import { resolveProductImage } from "@/utilities/resolveProductImage";
 type PaymentMethod = "stripe" | "paypal";
 
 function Checkout() {
@@ -25,7 +26,6 @@ function Checkout() {
   const { cart, itemCount, clearCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe");
   const handleCheckout = async () => {
-    console.log("Clicked the checkout with stripe button.");
     const res = await fetch("/api/create-checkout-session", {
       method: "POST",
       headers: {
@@ -53,7 +53,7 @@ function Checkout() {
 
       items.push({
         title: product.name,
-        image: product.image,
+        image: resolveProductImage(product.image),
         price: product.price,
         itemId: product.id,
         amount: entry.quantity,

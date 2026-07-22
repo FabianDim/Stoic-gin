@@ -1,5 +1,6 @@
 import { productsById } from "@shared/StoicProducts";
 import type { CartHoverDetails } from "@/Interfaces/ProductInterfaces";
+import { resolveProductImage } from "@/utilities/resolveProductImage";
 
 export function mapLocallyStoredCartToHover(
   raw: any,
@@ -7,7 +8,9 @@ export function mapLocallyStoredCartToHover(
 ): CartHoverDetails {
   return {
     title: productsById[raw.itemId as keyof typeof productsById].name,
-    image: productsById[raw.itemId as keyof typeof productsById].image,
+    image: resolveProductImage(
+      productsById[raw.itemId as keyof typeof productsById].image
+    ),
     price: productsById[raw.itemId as keyof typeof productsById].price,
     itemId: productsById[raw.itemId as keyof typeof productsById].id,
     amount: quantity,
