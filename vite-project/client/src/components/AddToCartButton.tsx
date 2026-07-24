@@ -2,6 +2,7 @@ import { Button, Snackbar, Alert } from "@mui/material";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import CheckIcon from "@mui/icons-material/Check";
 import React from "react";
+import { addToCart } from "@/components/functional/AddToCart";
 import { useCart } from "./functional/CartContext";
 
 export default function AddToCartButton({

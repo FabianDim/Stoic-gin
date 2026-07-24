@@ -14,7 +14,7 @@ function ShoppingCart({ cartItems, itemCount }: Readonly<ShoppingCartProps>) {
 
   const open = Boolean(anchorEl);
 
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl((currentAnchor) =>
       currentAnchor ? null : event.currentTarget,
     );

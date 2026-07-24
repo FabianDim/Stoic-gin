@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { motion, type Transition } from "framer-motion";
+import { useState } from "react";
 
 interface GalleryProps {
   title: string;

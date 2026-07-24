@@ -22,6 +22,7 @@ function ItemCard({
   description,
   location,
   onClick,
+  onAddToCart,
   itemId,
 }: Readonly<StoreItemCardProps>) {
   const resolvedImage = resolveProductImage(image);

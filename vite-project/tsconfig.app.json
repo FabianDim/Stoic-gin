@@ -28,7 +28,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-"include": ["client/src", "globals/StoicProducts.ts"],
-
-"exclude": ["server", "node_modules", "dist"]
+  "include": ["client/src", "server", "globals/StoicProducts.ts"]
 }

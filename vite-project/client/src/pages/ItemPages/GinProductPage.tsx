@@ -43,7 +43,7 @@ function StoicGinProductPage() {
               <SlideShow slideShowImages={slideShowImages} />
               <ProductPageInfo
                 title={`-${stoicProducts.name}-`}
-                price={stoicProducts.price.toString()}
+                price={stoicProducts.price}
                 size={stoicProducts.size}
                 abv={stoicProducts.abv}
                 shippingInfo={stoicProducts.shippingInfo}
