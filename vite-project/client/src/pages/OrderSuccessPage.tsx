@@ -1,7 +1,7 @@
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import HomeIcon from "@mui/icons-material/Home";
+
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
-import StorefrontIcon from "@mui/icons-material/Storefront";
+
 import {
   Alert,
   Box,
