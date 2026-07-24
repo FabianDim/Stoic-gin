@@ -3,27 +3,68 @@ import Stripe from "stripe";
 import { productsById } from "@shared/StoicProducts";
 
 const STRIPE_SHIPPING_ID = "shr_1Tr7A6CDxytQ7r4iqGJGthXj";
+const DEFAULT_CLIENT_URL = "http://localhost:5173";
+
+function getStripeClient(stripeSecretKey: string | undefined) {
+  if (!stripeSecretKey) {
+    return null;
+  }
+
+  return new Stripe(stripeSecretKey);
+}
+
+function getClientUrl(req: Request) {
+  const configuredUrl = process.env.CLIENT_URL ?? process.env.FRONTEND_URL;
+  const requestOrigin = req.get("origin");
+  const clientUrl = configuredUrl ?? requestOrigin ?? DEFAULT_CLIENT_URL;
+
+  return clientUrl.replace(/\/+$/, "");
+}
+
+function getQueryString(value: Request["query"][string]) {
+  return typeof value === "string" ? value : null;
+}
 
 export function registerStripeRoutes(app: Express) {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 
-  const stripe = require("stripe")(stripeSecretKey);
+  app.get("/api/shop/success", async (req: Request, res: Response) => {
+    const stripe = getStripeClient(stripeSecretKey);
+    const sessionId = getQueryString(req.query.session_id);
 
-  app.get("/api/shop/success", async (req, res) => {
-    const session = await stripe.checkout.sessions.retrieve(
-      req.query.session_id,
-    );
-    const customer = await stripe.customers.retrieve(session.customer);
+    if (!stripe) {
+      res.status(503).json({
+        error: "Stripe is not configured on this server.",
+      });
+      return;
+    }
 
-    res.send(
-      `<html><body><h1>Thanks for your order, ${customer.name}!</h1></body></html>`,
-    );
+    if (!sessionId) {
+      res.status(400).json({ error: "Missing checkout session id." });
+      return;
+    }
+
+    try {
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+      res.json({
+        customerName: session.customer_details?.name ?? null,
+        customerEmail: session.customer_details?.email ?? null,
+        amountTotal: session.amount_total,
+        currency: session.currency,
+        paymentStatus: session.payment_status,
+      });
+    } catch {
+      res.status(404).json({ error: "Checkout session could not be found." });
+    }
   });
 
   app.post(
     "/api/create-checkout-session",
     async (req: Request, res: Response) => {
-      if (!stripeSecretKey) {
+      const stripe = getStripeClient(stripeSecretKey);
+
+      if (!stripe) {
         res.status(503).json({
           error: "Stripe is not configured on this server.",
         });
@@ -35,39 +76,66 @@ export function registerStripeRoutes(app: Express) {
         quantity: number;
       }>;
 
-      console.log("Cart: ", cart);
+      if (!Array.isArray(cart) || cart.length === 0) {
+        res.status(400).json({ error: "Cart is empty." });
+        return;
+      }
 
-      const line_items = cart.map((item) => {
-        console.log("item.itemId: ", item.itemId);
+      const line_items = cart.reduce<
+        Stripe.Checkout.SessionCreateParams.LineItem[]
+      >((items, item) => {
         const product = productsById[item.itemId as keyof typeof productsById];
+        const quantity = Number(item.quantity);
 
-        return {
+        if (!product || !Number.isInteger(quantity) || quantity <= 0) {
+          return items;
+        }
+
+        items.push({
           price_data: {
             currency: "aud",
             product: product.stripeProductID,
-            unit_amount: product.price * 100,
+            unit_amount: Math.round(product.price * 100),
           },
+          quantity,
+        });
 
-          quantity: item.quantity,
-        };
-      });
+        return items;
+      }, []);
 
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        line_items,
-        mode: "payment",
-        success_url: "http://localhost:5173/",
-        cancel_url: "http://localhost:5173/locations",
-        shipping_address_collection: {
-          allowed_countries: ["AU"],
-        },
-        shipping_options: [
-          {
-            shipping_rate: STRIPE_SHIPPING_ID,
+      if (line_items.length === 0) {
+        res.status(400).json({ error: "Cart does not contain valid items." });
+        return;
+      }
+
+      const clientUrl = getClientUrl(req);
+
+      try {
+        const session = await stripe.checkout.sessions.create({
+          payment_method_types: ["card"],
+          line_items,
+          mode: "payment",
+          success_url: `${clientUrl}/order/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${clientUrl}/order/failure`,
+          shipping_address_collection: {
+            allowed_countries: ["AU"],
           },
-        ],
-      });
-      res.json({ url: session.url });
+          shipping_options: [
+            {
+              shipping_rate: STRIPE_SHIPPING_ID,
+            },
+          ],
+        });
+
+        if (!session.url) {
+          res.status(502).json({ error: "Stripe did not return a checkout URL." });
+          return;
+        }
+
+        res.json({ url: session.url });
+      } catch {
+        res.status(500).json({ error: "Checkout session could not be created." });
+      }
     },
   );
 }

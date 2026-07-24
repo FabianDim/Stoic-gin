@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -53,7 +54,7 @@ export function CartProvider({
     localStorage.setItem("stoic-cart", JSON.stringify(cart));
   }, [cart]);
 
-  const addToCart = (itemId: number, quantity: number = 1) => {
+  const addToCart = useCallback((itemId: number, quantity: number = 1) => {
     if (!itemId || quantity <= 0) return;
 
     setCart((prev) => {
@@ -65,20 +66,20 @@ export function CartProvider({
       }
       return [...prev, { itemId, quantity }];
     });
-  };
+  }, []);
 
-  const removeFromCart = (itemId: number) => {
+  const removeFromCart = useCallback((itemId: number) => {
     setCart((prev) => prev.filter((i) => i.itemId !== itemId));
-  };
+  }, []);
 
-  const setQty = (itemId: number, quantity: number) => {
+  const setQty = useCallback((itemId: number, quantity: number) => {
     setCart((prev) => {
       if (quantity <= 0) return prev.filter((i) => i.itemId !== itemId);
       return prev.map((i) => (i.itemId === itemId ? { ...i, quantity } : i));
     });
-  };
+  }, []);
 
-  const clearCart = () => setCart([]);
+  const clearCart = useCallback(() => setCart([]), []);
 
   const itemCount = useMemo(
     () => cart.reduce((t, i) => t + i.quantity, 0),
@@ -87,7 +88,7 @@ export function CartProvider({
 
   const value = useMemo(
     () => ({ cart, addToCart, removeFromCart, setQty, clearCart, itemCount }),
-    [cart, itemCount]
+    [addToCart, cart, clearCart, itemCount, removeFromCart, setQty]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

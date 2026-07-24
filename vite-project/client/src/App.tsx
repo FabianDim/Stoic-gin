@@ -6,6 +6,8 @@ import ConnectToUs from "./pages/Connect";
 import StoreFront from "./pages/StoreFront";
 import StoicGinProductPage from "./pages/ItemPages/GinProductPage";
 import Checkout from "./pages/Checkout";
+import OrderSuccessPage from "./pages/OrderSuccessPage";
+import OrderFailurePage from "./pages/OrderFailurePage";
 
 function App() {
   return (
@@ -16,6 +18,8 @@ function App() {
       <Route path="/store" element={<StoreFront />} />
       <Route path="/store/gin" element={<StoicGinProductPage />} />
       <Route path="/checkout" element={<Checkout />} />
+      <Route path="/order/success" element={<OrderSuccessPage />} />
+      <Route path="/order/failure" element={<OrderFailurePage />} />
     </Routes>
   );
 }

@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
   Divider,
-  MenuItem,
   Stack,
   TextField,
   ToggleButton,
@@ -23,25 +23,57 @@ type PaymentMethod = "stripe" | "paypal";
 
 function Checkout() {
   const navigate = useNavigate();
-  const { cart, itemCount, clearCart } = useCart();
+  const { cart, itemCount } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe");
-  const handleCheckout = async () => {
-    const res = await fetch("/api/create-checkout-session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        cart,
-      }),
-    });
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-    if (!res.ok) {
-      throw new Error(`Checkout request failed with status ${res.status}`);
+  const handleCheckout = async () => {
+    if (cart.length === 0) {
+      setCheckoutError("Add an item to your cart before checking out.");
+      return;
     }
 
-    const data = await res.json();
-    globalThis.location.href = data.url;
+    if (paymentMethod !== "stripe") {
+      setCheckoutError("PayPal checkout is not available yet. Please use Stripe.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setCheckoutError(null);
+
+      const res = await fetch("/api/create-checkout-session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          cart,
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        url?: string;
+      };
+
+      if (!res.ok || !data.url) {
+        throw new Error(
+          data.error ?? `Checkout request failed with status ${res.status}`,
+        );
+      }
+
+      globalThis.location.assign(data.url);
+    } catch (error) {
+      setCheckoutError(
+        error instanceof Error
+          ? error.message
+          : "Checkout could not be started. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   const cartItems = useMemo<CartHoverDetails[]>(() => {
     return cart.reduce<CartHoverDetails[]>((items, entry) => {
@@ -89,7 +121,7 @@ function Checkout() {
           <Box sx={{ textAlign: "center" }}>
             <Typography variant="h1">-Checkout-</Typography>
             <Typography sx={{ mt: 1, color: "text.secondary" }}>
-              Choose Stripe for a credit card payment or use PayPal.
+              Secure card payments are handled through Stripe.
             </Typography>
           </Box>
 
@@ -159,22 +191,21 @@ function Checkout() {
                         </Typography>
                       </Box>
                     </ToggleButton>
-                    <ToggleButton value="paypal">
+                    <ToggleButton value="paypal" disabled>
                       <Box>
                         <Typography sx={{ fontWeight: 700 }}>PayPal</Typography>
                         <Typography
                           variant="body2"
                           sx={{ color: "text.secondary" }}
                         >
-                          Pay with your PayPal account.
+                          Currently unavailable.
                         </Typography>
                       </Box>
                     </ToggleButton>
                   </ToggleButtonGroup>
 
                   {paymentMethod === "stripe" ? (
-                    <Stack spacing={2}>
-                    </Stack>
+                    <Stack spacing={2}></Stack>
                   ) : (
                     <Stack spacing={2}>
                       <TextField label="PayPal email" fullWidth />
@@ -199,6 +230,10 @@ function Checkout() {
                     </Stack>
                   )}
 
+                  {checkoutError && (
+                    <Alert severity="error">{checkoutError}</Alert>
+                  )}
+
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                     <Button
                       variant="outlined"
@@ -210,9 +245,12 @@ function Checkout() {
                     <Button
                       variant="contained"
                       onClick={handleCheckout}
+                      disabled={isSubmitting || cartItems.length === 0}
                       sx={{ flex: 1 }}
                     >
-                      {paymentMethod === "stripe"
+                      {isSubmitting
+                        ? "Redirecting..."
+                        : paymentMethod === "stripe"
                         ? "Pay with Stripe"
                         : "Continue with PayPal"}
                     </Button>
