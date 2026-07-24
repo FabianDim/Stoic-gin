@@ -45,8 +45,9 @@ function OrderSuccessPage() {
   const [searchParams] = useSearchParams();
   const { clearCart } = useCart();
   const sessionId = searchParams.get("session_id");
-  const [verificationState, setVerificationState] =
-    useState<VerificationState>(sessionId ? "loading" : "idle");
+  const [verificationState, setVerificationState] = useState<VerificationState>(
+    sessionId ? "loading" : "idle",
+  );
   const [session, setSession] = useState<CheckoutSessionSummary | null>(null);
 
   useEffect(() => {
@@ -95,7 +96,8 @@ function OrderSuccessPage() {
   }, [clearCart, sessionId]);
 
   const formattedTotal = useMemo(
-    () => formatCurrency(session?.amountTotal ?? null, session?.currency ?? null),
+    () =>
+      formatCurrency(session?.amountTotal ?? null, session?.currency ?? null),
     [session],
   );
 
@@ -131,7 +133,14 @@ function OrderSuccessPage() {
                   sx={{ fontSize: 72, color: "success.main" }}
                 />
 
-                <Box>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignContent: "center",
+                    justifyContent: "center",
+                  }}
+                >
                   <Typography variant="h1">Order confirmed</Typography>
                   <Typography
                     sx={{
@@ -206,7 +215,9 @@ function OrderSuccessPage() {
                             p: 2,
                           }}
                         >
-                          <Typography color="text.secondary">Receipt</Typography>
+                          <Typography color="text.secondary">
+                            Receipt
+                          </Typography>
                           <Typography>{session.customerEmail}</Typography>
                         </Box>
                       )}
@@ -221,20 +232,6 @@ function OrderSuccessPage() {
                     onClick={() => navigate("/store")}
                   >
                     Continue shopping
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    startIcon={<StorefrontIcon />}
-                    onClick={() => navigate("/locations")}
-                  >
-                    Stockists
-                  </Button>
-                  <Button
-                    variant="text"
-                    startIcon={<HomeIcon />}
-                    onClick={() => navigate("/")}
-                  >
-                    Home
                   </Button>
                 </Stack>
               </Stack>
