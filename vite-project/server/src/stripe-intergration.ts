@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import Stripe from "stripe";
-import { productsById } from "@shared/StoicProducts";
+import { productsById } from "@/constants/products";
 
 const STRIPE_SHIPPING_ID = "shr_1Tr7A6CDxytQ7r4iqGJGthXj";
 const DEFAULT_CLIENT_URL = "http://localhost:5173";
@@ -128,13 +128,17 @@ export function registerStripeRoutes(app: Express) {
         });
 
         if (!session.url) {
-          res.status(502).json({ error: "Stripe did not return a checkout URL." });
+          res
+            .status(502)
+            .json({ error: "Stripe did not return a checkout URL." });
           return;
         }
 
         res.json({ url: session.url });
       } catch {
-        res.status(500).json({ error: "Checkout session could not be created." });
+        res
+          .status(500)
+          .json({ error: "Checkout session could not be created." });
       }
     },
   );

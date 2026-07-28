@@ -1,0 +1,11 @@
+{
+  "remoteName": "origin",
+  "projects": [
+    {
+      "id": "prj_JIneJxWBwRNCfeyWWiaD3vDXXr63",
+      "name": "stoic-gin",
+      "directory": "vite-project",
+      "orgId": "team_qNIcOKNlrzPA0Vs1TI7H46Ig"
+    }
+  ]
+}
