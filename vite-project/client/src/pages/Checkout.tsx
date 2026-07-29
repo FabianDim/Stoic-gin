@@ -251,8 +251,8 @@ function Checkout() {
                       {isSubmitting
                         ? "Redirecting..."
                         : paymentMethod === "stripe"
-                        ? "Pay with Stripe"
-                        : "Continue with PayPal"}
+                          ? "Pay with Stripe"
+                          : "Continue with PayPal"}
                     </Button>
                   </Stack>
                 </Stack>
