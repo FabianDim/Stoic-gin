@@ -1,4 +1,4 @@
-import React from "react";
+
 import ReCAPTCHA from "react-google-recaptcha";
 
 type Size = "normal" | "compact" | "invisible";
@@ -13,7 +13,7 @@ interface ReCaptchaProps {
 
 const envSiteKey = (import.meta.env.VITE_GOOGLE_RECAPTCHA_CLIENT_ID as string) || "";
 
-function ReCaptcha ({
+function ReCaptcha({
     onChange,
     size = "normal",
     theme = "light",
