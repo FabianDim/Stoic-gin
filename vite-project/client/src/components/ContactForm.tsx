@@ -9,10 +9,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
 import ReCaptcha from './authentication/ReCaptcha';
 function ContactForm() {
-  const [isSelected, setIsSelected] = useState(false);
   return (
     <Stack spacing={4} sx={{ minWidth: "50vh" }}>
       <FormControl required>

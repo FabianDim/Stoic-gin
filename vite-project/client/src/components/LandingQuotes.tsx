@@ -1,6 +1,4 @@
 import {
-  BottomNavigation,
-  BottomNavigationAction,
   Box,
   Typography,
 } from "@mui/material";
