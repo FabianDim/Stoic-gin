@@ -22,9 +22,7 @@ function getLatLngLiteral(pos: any): google.maps.LatLngLiteral {
   }
   return { lat: 0, lng: 0 };
 }
-
 function MapComponent({ isLoaded }: Props) {
-  return;
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
   const [center, setCenter] = useState({ lat: 0, lng: 0 });
   const [activeMarker, setActiveMarker] = useState({ lat: 0, lng: 0 });

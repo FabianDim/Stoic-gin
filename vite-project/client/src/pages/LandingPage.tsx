@@ -9,6 +9,7 @@ import StoicJourney2 from "@/assets/GalleryImages/stoic-journeys-2.png";
 import LandingQuote from "@/components/LandingQuotes";
 import ClearBottle from "@/assets/Bottle_photo.png";
 import BuyNowButton from "@/components/BuyNowButton";
+import PageContent from "@/components/PageContent";
 
 function LandingPage() {
   const galleryComponents = [
@@ -51,12 +52,13 @@ function LandingPage() {
     <DefaultLayout>
       <Box
         sx={{
+          minHeight: { xs: "calc(100vh - 56px)", md: "calc(100vh - 64px)" },
           backgroundImage: `url(${StoicJourney})`,
           backgroundRepeat: "no-repeat",
           backgroundSize: "cover",
-          minHeight: "94vh",
+          backgroundPosition: "center",
           display: "flex",
-          alignContent: "center",
+          alignItems: "center",
           justifyContent: "center",
         }}
       >
@@ -124,20 +126,21 @@ function LandingPage() {
           </Box>
         </Box>
       </Box>
+      <PageContent>
+        {galleryComponents.map((element, index) => (
+          <Box key={element.title}>
+            {midQuotes[index] && <LandingQuote body={midQuotes[index].body} />}
 
-      {galleryComponents.map((element, index) => (
-        <Box key={element.title}>
-          {midQuotes[index] && <LandingQuote body={midQuotes[index].body} />}
-
-          <Gallery
-            title={element.title}
-            body={element.body}
-            image={element.image}
-            transition1={element.transition1}
-            transition2={element.transition2}
-          />
-        </Box>
-      ))}
+            <Gallery
+              title={element.title}
+              body={element.body}
+              image={element.image}
+              transition1={element.transition1}
+              transition2={element.transition2}
+            />
+          </Box>
+        ))}
+      </PageContent>
     </DefaultLayout>
   );
 }

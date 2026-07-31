@@ -1,13 +1,11 @@
-import { Box, Button, Divider, Typography } from "@mui/material";
-import { Fade } from "react-slideshow-image";
+import { Box, Divider, Typography } from "@mui/material";
 import "react-slideshow-image/dist/styles.css";
-import MouseOverZoomImage from "./MouseOverZoomImage";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import XIcon from "@mui/icons-material/X";
 import PinterestIcon from "@mui/icons-material/Pinterest";
-import GoogleIcon from "@mui/icons-material/Google";
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import NumberField from "./NumberField";
+import AddToCartButton from "./AddToCartButton";
+import { useState } from "react";
 
 interface ProductPageInfo {
   title: string;
@@ -15,6 +13,7 @@ interface ProductPageInfo {
   size?: string;
   abv?: string;
   shippingInfo?: string;
+  itemId: number;
 }
 
 function ProductPageInfo({
@@ -23,11 +22,14 @@ function ProductPageInfo({
   size,
   abv,
   shippingInfo,
+  itemId,
 }: Readonly<ProductPageInfo>) {
   const linkStyle = {
     color: "inherit",
     textDecoration: "none",
   };
+
+  const [productAmount, setProductAmount] = useState<number | null>(1);
 
   return (
     <Box sx={{ padding: 4, display: "flex", flexDirection: "column", gap: 4 }}>
@@ -50,7 +52,7 @@ function ProductPageInfo({
         <Box maxWidth={{ md: "50%", xs: "100%" }}>
           <Typography> {shippingInfo ?? ""}</Typography>
         </Box>
-        <Box sx={{ display: "flex" }}>
+        <Box sx={{ display: "flex", gap: 4 }}>
           <a
             target="_blank"
             style={linkStyle}
@@ -81,7 +83,7 @@ function ProductPageInfo({
           sx={{
             paddingTop: 2,
             gap: 2,
-            maxWidth: { md: "10vw", xs: "100%" },
+            maxWidth: { md: "12vw", xs: "100%" },
             display: "flex",
             flexDirection: "column",
           }}
@@ -92,15 +94,9 @@ function ProductPageInfo({
             defaultValue={1}
             min={1}
             max={100}
+            onValueChange={(value) => setProductAmount(value)}
           />
-          <Button
-            sx={{
-              backgroundColor: "menu",
-            }}
-          >
-            <AddShoppingCartIcon />
-            Add to Cart
-          </Button>
+          <AddToCartButton itemId={itemId} quantity={productAmount ?? 1} />
         </Box>
       </Box>
     </Box>

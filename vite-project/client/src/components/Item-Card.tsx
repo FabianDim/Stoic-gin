@@ -1,14 +1,17 @@
-import { Box, Button, Card, Typography } from "@mui/material";
+import { Box, Card, Typography } from "@mui/material";
+import AddToCartButton from "./AddToCartButton";
+import { resolveProductImage } from "@/utilities/resolveProductImage";
 
 interface StoreItemCardProps {
   title?: string;
   image?: string;
-  price?: string;
+  price?: number;
   itemDetails?: string;
   description?: string;
   onClick?: (page: string) => void; // navigate
   location: string;
   onAddToCart?: () => void; // optional: cart handler
+  itemId?: number;
 }
 
 function ItemCard({
@@ -19,10 +22,19 @@ function ItemCard({
   description,
   location,
   onClick,
-  onAddToCart,
-}: StoreItemCardProps) {
+  itemId,
+}: Readonly<StoreItemCardProps>) {
+  const resolvedImage = resolveProductImage(image);
+
   return (
-    <Box onClick={() => onClick?.(location)}>
+    <Box
+      onClick={() => onClick?.(location)}
+      sx={{
+        display: "flex",
+        minWidth: "100%",
+        justifyContent: { xs: "center", md: "flex-start" },
+      }}
+    >
       <Card
         sx={{
           display: "flex",
@@ -41,7 +53,7 @@ function ItemCard({
           },
         }}
       >
-        <Box component="img" src={image ?? ""} sx={{ marginRight: 4 }} />
+        <Box component="img" src={resolvedImage} sx={{ marginRight: 4 }} />
         <Box
           sx={{
             display: "flex",
@@ -59,15 +71,7 @@ function ItemCard({
             <Typography>{itemDetails ?? ""}</Typography>
             <Typography variant="h4">{`$${price ?? ""}`}</Typography>
           </Box>
-          <Button
-            sx={{ backgroundColor: "menu" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onAddToCart?.();
-            }}
-          >
-            Add To Cart
-          </Button>
+          <AddToCartButton itemId={itemId} quantity={1} />
         </Box>
       </Card>
     </Box>

@@ -9,7 +9,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
+import ReCaptcha from './authentication/ReCaptcha';
 function ContactForm() {
   return (
     <Stack spacing={4} sx={{ minWidth: "50vh" }}>
@@ -36,6 +36,11 @@ function ContactForm() {
           alignItems: "center",
         }}
       >
+        <Box sx={{ display: "flex", alignItems: "left" }}>
+          {" "}
+          <ReCaptcha />
+        </Box>
+
         <Box
           sx={{
             display: "flex",
