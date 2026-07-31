@@ -6,8 +6,6 @@ import { registerStripeRoutes } from "./stripe-intergration";
 
 const app = express();
 const allowedOrigins = ["https://stoic-gin.vercel.app"];
-const clientUrl =
-  process.env.CLIENT_URL ?? process.env.FRONTEND_URL ?? "http://localhost:5173";
 const port = Number(process.env.PORT ?? 5001);
 app.use(
   cors({
