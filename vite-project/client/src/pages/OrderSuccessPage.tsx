@@ -50,6 +50,7 @@ function OrderSuccessPage() {
   const [session, setSession] = useState<CheckoutSessionSummary | null>(null);
 
   useEffect(() => {
+    console.log("SearchPARAMS: ", searchParams)
     if (!sessionId) {
       return;
     }
