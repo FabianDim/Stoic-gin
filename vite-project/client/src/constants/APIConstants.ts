@@ -1,5 +1,9 @@
-export const API_URL = (
-  import.meta as ImportMeta & {
-    env: { VITE_API_URL?: string };
+export const API_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+
+export function getApiUrl(path: string) {
+  if (!API_URL) {
+    return path;
   }
-).env.VITE_API_URL;
+
+  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}

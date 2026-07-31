@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import Stripe from "stripe";
-const products = require("./constants/products");
+import { productsById } from "./constants/products";
 const STRIPE_SHIPPING_ID = "shr_1Tr7A6CDxytQ7r4iqGJGthXj";
 const DEFAULT_CLIENT_URL = "http://localhost:5173";
 
@@ -71,7 +71,7 @@ export function registerStripeRoutes(app: Express) {
       }
 
       const cart = req.body.cart as Array<{
-        itemId: keyof typeof products;
+        itemId: keyof typeof productsById;
         quantity: number;
       }>;
 
@@ -83,7 +83,7 @@ export function registerStripeRoutes(app: Express) {
       const line_items = cart.reduce<
         Stripe.Checkout.SessionCreateParams.LineItem[]
       >((items, item) => {
-        const product = products[item.itemId as keyof typeof products];
+        const product = productsById[item.itemId as keyof typeof productsById];
         const quantity = Number(item.quantity);
 
         if (!product || !Number.isInteger(quantity) || quantity <= 0) {

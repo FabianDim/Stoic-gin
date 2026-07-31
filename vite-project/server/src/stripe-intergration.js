@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.registerStripeRoutes = registerStripeRoutes;
 const stripe_1 = __importDefault(require("stripe"));
-const products = require("./constants/products");
+const products_1 = require("./constants/products");
 const STRIPE_SHIPPING_ID = "shr_1Tr7A6CDxytQ7r4iqGJGthXj";
 const DEFAULT_CLIENT_URL = "http://localhost:5173";
 function getStripeClient(stripeSecretKey) {
@@ -66,7 +66,7 @@ function registerStripeRoutes(app) {
             return;
         }
         const line_items = cart.reduce((items, item) => {
-            const product = products[item.itemId];
+            const product = products_1.productsById[item.itemId];
             const quantity = Number(item.quantity);
             if (!product || !Number.isInteger(quantity) || quantity <= 0) {
                 return items;

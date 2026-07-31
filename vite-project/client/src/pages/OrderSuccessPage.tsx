@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import PageContent from "@/components/PageContent";
 import { useCart } from "@/components/functional/CartContext";
+import { getApiUrl } from "@/constants/APIConstants";
 import DefaultLayout from "./DefaultPageLayout";
 
 type CheckoutSessionSummary = {
@@ -60,7 +61,9 @@ function OrderSuccessPage() {
       try {
         setVerificationState("loading");
         const response = await fetch(
-          `/api/shop/success?session_id=${encodeURIComponent(checkoutSessionId)}`,
+          getApiUrl(
+            `/api/shop/success?session_id=${encodeURIComponent(checkoutSessionId)}`,
+          ),
         );
 
         if (!response.ok) {
