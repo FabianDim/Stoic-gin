@@ -39,11 +39,11 @@ function Checkout() {
       setCheckoutError("PayPal checkout is not available yet. Please use Stripe.");
       return;
     }
-
+    console.log("URL: ", getApiUrl("/api/create-checkout-session"))
+    console.log("body: ", JSON.stringify(cart))
     try {
       setIsSubmitting(true);
       setCheckoutError(null);
-
       const res = await fetch(getApiUrl("/api/create-checkout-session"), {
         method: "POST",
         headers: {
