@@ -115,7 +115,7 @@ export function registerStripeRoutes(app: Express) {
           line_items,
           mode: "payment",
           success_url: `${clientUrl}/order/success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${clientUrl}/order/failure`,
+          cancel_url: `${clientUrl}/order/checkout`,
           shipping_address_collection: {
             allowed_countries: ["AU"],
           },
