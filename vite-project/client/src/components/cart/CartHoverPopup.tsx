@@ -52,6 +52,7 @@ function CartHoverPopUp({
         sx={{ display: "flex", flexDirection: "column" }}
       >
         <IconButton
+          aria-label="Close cart"
           sx={{ display: "flex", justifySelf: "right", width: "fit-content" }}
           onClick={onClose}
         >
@@ -98,6 +99,7 @@ function CartHoverPopUp({
                   </Box>
 
                   <IconButton
+                    aria-label={`Remove ${product.title} from cart`}
                     onClick={() => {
                       removeFromCart(product.itemId);
                     }}

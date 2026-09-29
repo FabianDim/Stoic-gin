@@ -60,12 +60,15 @@ function registerStripeRoutes(app) {
             });
             return;
         }
-        const cart = req.body.cart;
+        const cart = req.body?.cart;
         if (!Array.isArray(cart) || cart.length === 0) {
             res.status(400).json({ error: "Cart is empty." });
             return;
         }
         const line_items = cart.reduce((items, item) => {
+            if (!item || !Object.prototype.hasOwnProperty.call(products_1.productsById, item.itemId)) {
+                return items;
+            }
             const product = products_1.productsById[item.itemId];
             const quantity = Number(item.quantity);
             if (!product || !Number.isInteger(quantity) || quantity <= 0) {
@@ -92,7 +95,7 @@ function registerStripeRoutes(app) {
                 line_items,
                 mode: "payment",
                 success_url: `${clientUrl}/order/success?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${clientUrl}/order/failure`,
+                cancel_url: `${clientUrl}/checkout`,
                 shipping_address_collection: {
                     allowed_countries: ["AU"],
                 },

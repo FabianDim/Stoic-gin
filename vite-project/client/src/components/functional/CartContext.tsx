@@ -20,6 +20,10 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function isPositiveInteger(value: number) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
 function readCart(): StoredCartItem[] {
   try {
     const raw = localStorage.getItem("stoic-cart");
@@ -29,7 +33,7 @@ function readCart(): StoredCartItem[] {
     return parsed.reduce<StoredCartItem[]>((items, item) => {
       const itemId = Number(item?.itemId);
       const quantity = Number(item?.quantity);
-      if (!itemId || quantity <= 0) return items;
+      if (!isPositiveInteger(itemId) || !isPositiveInteger(quantity)) return items;
 
       const existingItem = items.find((i) => i.itemId === itemId);
       if (existingItem) {
@@ -55,7 +59,7 @@ export function CartProvider({
   }, [cart]);
 
   const addToCart = useCallback((itemId: number, quantity: number = 1) => {
-    if (!itemId || quantity <= 0) return;
+    if (!isPositiveInteger(itemId) || !isPositiveInteger(quantity)) return;
 
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.itemId === itemId);
@@ -73,6 +77,7 @@ export function CartProvider({
   }, []);
 
   const setQty = useCallback((itemId: number, quantity: number) => {
+    if (!isPositiveInteger(itemId) || !Number.isSafeInteger(quantity)) return;
     setCart((prev) => {
       if (quantity <= 0) return prev.filter((i) => i.itemId !== itemId);
       return prev.map((i) => (i.itemId === itemId ? { ...i, quantity } : i));

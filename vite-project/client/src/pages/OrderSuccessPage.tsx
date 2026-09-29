@@ -1,4 +1,5 @@
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import {
   Alert,
@@ -50,7 +51,6 @@ function OrderSuccessPage() {
   const [session, setSession] = useState<CheckoutSessionSummary | null>(null);
 
   useEffect(() => {
-    console.log("SearchPARAMS: ", searchParams)
     if (!sessionId) {
       return;
     }
@@ -107,6 +107,8 @@ function OrderSuccessPage() {
     ? `Thank you, ${session.customerName}.`
     : "Thank you for your order.";
 
+  const isPaid = verificationState === "ready" && session?.paymentStatus === "paid";
+
   return (
     <DefaultLayout>
       <PageContent>
@@ -131,9 +133,11 @@ function OrderSuccessPage() {
           >
             <CardContent sx={{ p: { xs: 3, md: 5 } }}>
               <Stack spacing={3} alignItems="center" textAlign="center">
-                <CheckCircleOutlineIcon
-                  sx={{ fontSize: 72, color: "success.main" }}
-                />
+                {isPaid ? (
+                  <CheckCircleOutlineIcon sx={{ fontSize: 72, color: "success.main" }} />
+                ) : (
+                  <InfoOutlinedIcon sx={{ fontSize: 72, color: "info.main" }} />
+                )}
 
                 <Box
                   sx={{
@@ -143,7 +147,7 @@ function OrderSuccessPage() {
                     justifyContent: "center",
                   }}
                 >
-                  <Typography variant="h1">Order confirmed</Typography>
+                  <Typography variant="h1">{isPaid ? "Order confirmed" : "Payment verification"}</Typography>
                   <Typography
                     sx={{
                       mt: 1.5,
@@ -151,8 +155,9 @@ function OrderSuccessPage() {
                       maxWidth: 560,
                     }}
                   >
-                    {customerLabel} We have received your payment and will
-                    prepare your Stoic Gin order for delivery.
+                    {isPaid
+                      ? `${customerLabel} We have received your payment and will prepare your Stoic Gin order for delivery.`
+                      : "Your order will be confirmed once we verify your payment."}
                   </Typography>
                 </Box>
 
@@ -167,9 +172,8 @@ function OrderSuccessPage() {
 
                 {verificationState === "error" && (
                   <Alert severity="warning" sx={{ width: "100%" }}>
-                    Your payment was completed, but we could not load the order
-                    details in this browser. Please keep your Stripe receipt for
-                    reference.
+                    We could not verify your payment. Please check your Stripe
+                    receipt before trying another payment.
                   </Alert>
                 )}
 
@@ -180,7 +184,13 @@ function OrderSuccessPage() {
                   </Alert>
                 )}
 
-                {session && (
+                {verificationState === "ready" && !isPaid && (
+                  <Alert severity="info" sx={{ width: "100%" }}>
+                    Payment has not been confirmed. Your cart has been kept.
+                  </Alert>
+                )}
+
+                {session && isPaid && (
                   <Box
                     sx={{
                       width: "100%",

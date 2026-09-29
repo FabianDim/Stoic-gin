@@ -32,7 +32,7 @@ function ShoppingCart({ cartItems, itemCount }: Readonly<ShoppingCartProps>) {
           position: "sticky",
         }}
       >
-        <IconButton sx={{ padding: "9px" }}>
+        <IconButton aria-label="Shopping cart" sx={{ padding: "9px" }}>
           <ShoppingCartTwoToneIcon fontSize="large" />
         </IconButton>
 

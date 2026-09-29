@@ -1,28 +1,9 @@
-import express from "express";
-import cors from "cors";
 import dotenv from "dotenv";
 dotenv.config();
-import { registerStripeRoutes } from "./stripe-intergration";
+import { createApp } from "./app";
 
-const app = express();
-const allowedOrigins = ["https://stoic-gin.vercel.app"];
+const app = createApp();
 const port = Number(process.env.PORT ?? 5001);
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.includes(origin) ||
-        origin.endsWith("-fabiandims-projects.vercel.app")
-      ) {
-        return callback(null, true);
-      }
-      callback(new Error("Not allowed by CORS"));
-    },
-  }),
-);
-app.use(express.json());
-registerStripeRoutes(app);
 AppRun();
 function AppRun() {
   app.listen(port, () => {

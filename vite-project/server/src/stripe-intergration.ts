@@ -70,7 +70,7 @@ export function registerStripeRoutes(app: Express) {
         return;
       }
 
-      const cart = req.body.cart as Array<{
+      const cart = req.body?.cart as Array<{
         itemId: keyof typeof productsById;
         quantity: number;
       }>;
@@ -83,6 +83,9 @@ export function registerStripeRoutes(app: Express) {
       const line_items = cart.reduce<
         Stripe.Checkout.SessionCreateParams.LineItem[]
       >((items, item) => {
+        if (!item || !Object.prototype.hasOwnProperty.call(productsById, item.itemId)) {
+          return items;
+        }
         const product = productsById[item.itemId as keyof typeof productsById];
         const quantity = Number(item.quantity);
 
