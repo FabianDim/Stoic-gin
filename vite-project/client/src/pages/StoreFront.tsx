@@ -30,9 +30,25 @@ function StoreFront() {
     <DefaultLayout>
       <PageContent>
         <Box>
-          <Typography variant="h1">-Stoic Store-</Typography>
+          <Typography
+            variant="h1"
+            sx={{
+              fontSize: { xs: "clamp(2.5rem, 10vw, 5rem)", md: "6rem" },
+              px: 2,
+            }}
+          >
+            -Stoic Store-
+          </Typography>
         </Box>
-        <Box sx={{}}>{itemCards()}</Box>
+        <Box
+          sx={{
+            width: "100%",
+            px: { xs: 2, sm: 3, md: 4 },
+            boxSizing: "border-box",
+          }}
+        >
+          {itemCards()}
+        </Box>
       </PageContent>
 
     </DefaultLayout>

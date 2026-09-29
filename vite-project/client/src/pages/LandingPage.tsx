@@ -52,7 +52,12 @@ function LandingPage() {
     <DefaultLayout>
       <Box
         sx={{
-          minHeight: { xs: "calc(100vh - 56px)", md: "calc(100vh - 64px)" },
+          // The navigation overlays this section, so use the entire viewport.
+          minHeight: "100vh",
+          "@supports (height: 100dvh)": {
+            minHeight: "100dvh",
+          },
+          width: "100%",
           backgroundImage: `url(${StoicJourney})`,
           backgroundRepeat: "no-repeat",
           backgroundSize: "cover",
