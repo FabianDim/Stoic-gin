@@ -19,6 +19,8 @@ import { productsById } from "@shared/StoicProducts";
 import type { CartHoverDetails } from "@/Interfaces/ProductInterfaces";
 import { useNavigate } from "react-router-dom";
 import { resolveProductImage } from "@/utilities/resolveProductImage";
+import { getApiUrl } from "@/constants/APIConstants";
+import { navigateToExternalUrl } from "@/utilities/navigation";
 type PaymentMethod = "stripe" | "paypal";
 
 function Checkout() {
@@ -38,12 +40,10 @@ function Checkout() {
       setCheckoutError("PayPal checkout is not available yet. Please use Stripe.");
       return;
     }
-
     try {
       setIsSubmitting(true);
       setCheckoutError(null);
-
-      const res = await fetch("/api/create-checkout-session", {
+      const res = await fetch(getApiUrl("/api/create-checkout-session"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -64,7 +64,7 @@ function Checkout() {
         );
       }
 
-      globalThis.location.assign(data.url);
+      navigateToExternalUrl(data.url);
     } catch (error) {
       setCheckoutError(
         error instanceof Error

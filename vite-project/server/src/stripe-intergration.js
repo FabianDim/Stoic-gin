@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.registerStripeRoutes = registerStripeRoutes;
 const stripe_1 = __importDefault(require("stripe"));
-const products = require("./constants/products");
+const products_1 = require("./constants/products");
 const STRIPE_SHIPPING_ID = "shr_1Tr7A6CDxytQ7r4iqGJGthXj";
 const DEFAULT_CLIENT_URL = "http://localhost:5173";
 function getStripeClient(stripeSecretKey) {
@@ -60,13 +60,16 @@ function registerStripeRoutes(app) {
             });
             return;
         }
-        const cart = req.body.cart;
+        const cart = req.body?.cart;
         if (!Array.isArray(cart) || cart.length === 0) {
             res.status(400).json({ error: "Cart is empty." });
             return;
         }
         const line_items = cart.reduce((items, item) => {
-            const product = products[item.itemId];
+            if (!item || !Object.prototype.hasOwnProperty.call(products_1.productsById, item.itemId)) {
+                return items;
+            }
+            const product = products_1.productsById[item.itemId];
             const quantity = Number(item.quantity);
             if (!product || !Number.isInteger(quantity) || quantity <= 0) {
                 return items;
@@ -92,7 +95,7 @@ function registerStripeRoutes(app) {
                 line_items,
                 mode: "payment",
                 success_url: `${clientUrl}/order/success?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${clientUrl}/order/failure`,
+                cancel_url: `${clientUrl}/checkout`,
                 shipping_address_collection: {
                     allowed_countries: ["AU"],
                 },
