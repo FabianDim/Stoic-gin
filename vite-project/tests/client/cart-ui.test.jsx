@@ -17,7 +17,10 @@ beforeEach(() => {
 
 test('adds the selected product without triggering card navigation', () => {
   const navigate = jest.fn();
-  renderShop(<ItemCard title="Stoic Gin" itemId={1} location="/store/gin" onClick={navigate} />);
+  const { container } = renderShop(<ItemCard title="Stoic Gin" itemId={1} location="/store/gin" onClick={navigate} />);
+  // The full-width wrapper includes the grey area outside the white card.
+  fireEvent.click(container.firstElementChild);
+  expect(navigate).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: /Add to Cart/i }));
   expect(screen.getByRole('alert')).toHaveTextContent('Added to cart!');
   expect(navigate).not.toHaveBeenCalled();

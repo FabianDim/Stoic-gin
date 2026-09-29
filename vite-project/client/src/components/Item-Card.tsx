@@ -28,48 +28,90 @@ function ItemCard({
 
   return (
     <Box
-      onClick={() => onClick?.(location)}
       sx={{
         display: "flex",
-        minWidth: "100%",
+        width: "100%",
+        minWidth: 0,
         justifyContent: { xs: "center", md: "flex-start" },
       }}
     >
       <Card
+        onClick={() => onClick?.(location)}
         sx={{
-          display: "flex",
-          maxWidth: "30%",
-          marginTop: "5%",
-          marginBottom: "5%",
-          padding: 5,
-          minHeight: "30%",
-          aspectRatio: 1,
-          flexShrink: 0,
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "minmax(0, 2fr) minmax(0, 3fr)",
+          },
+          gridTemplateRows: { xs: "minmax(0, 1fr) auto", md: "minmax(0, 1fr)" },
+          alignItems: "center",
+          width: "100%",
+          maxWidth: 380,
+          aspectRatio: "1 / 1",
+          minWidth: 0,
+          minHeight: 0,
+          my: { xs: 3, md: 5 },
+          p: { xs: 1.5, sm: 2.5 },
+          gap: { xs: 1, sm: 2 },
+          boxSizing: "border-box",
           transition: "transform 0.2s ease, box-shadow 0.2s ease",
-          ":hover": {
-            transform: "translate(-4px, 4px)",
-            boxShadow: "none",
-            cursor: "pointer",
+          "@media (hover: hover)": {
+            "&:hover": {
+              transform: "translateY(-4px)",
+              boxShadow: "none",
+              cursor: "pointer",
+            },
           },
         }}
       >
-        <Box component="img" src={resolvedImage} sx={{ marginRight: 4 }} />
+        <Box
+          component="img"
+          src={resolvedImage}
+          alt={title ?? "Product"}
+          sx={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            minWidth: 0,
+            minHeight: 0,
+            objectFit: "contain",
+          }}
+        />
         <Box
           sx={{
             display: "flex",
             flexDirection: "column",
-            gap: 3,
+            width: "100%",
+            minWidth: 0,
+            gap: { xs: 0.75, sm: 1.5 },
+            overflowWrap: "anywhere",
           }}
         >
           <Box>
-            <Typography variant="h3">{title ?? ""}</Typography>
+            <Typography variant="h3">
+              {title ?? ""}
+            </Typography>
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: "bold" }}>{description}</Typography>
+            <Typography sx={{ fontWeight: "bold" }}>
+              {description}
+            </Typography>
           </Box>
-          <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-            <Typography>{itemDetails ?? ""}</Typography>
-            <Typography variant="h4">{`$${price ?? ""}`}</Typography>
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: { xs: 1, sm: 2 },
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Typography>
+              {itemDetails ?? ""}
+            </Typography>
+            <Typography variant="h4">
+              {`$${price ?? ""}`}
+            </Typography>
           </Box>
           <AddToCartButton itemId={itemId} quantity={1} />
         </Box>
