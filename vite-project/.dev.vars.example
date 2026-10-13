@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local Worker development only.
+STRIPE_SECRET_KEY=sk_test_replace_me
+CLIENT_URL=http://localhost:8787
+APP_ENV=development

@@ -24,3 +24,11 @@ coverage
 *.sln
 *.sw?
 .env
+.env.*
+!.env.example
+.vercel
+.wrangler
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+dist-worker

@@ -1,9 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
-
 export function getApiUrl(path: string) {
-  if (!API_URL) {
-    return path;
-  }
-
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  // Cloudflare serves the frontend and API on the same origin, as does Vite's proxy.
+  return path.startsWith("/") ? path : `/${path}`;
 }

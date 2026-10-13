@@ -12,21 +12,29 @@ function getStripeClient(stripeSecretKey) {
     if (!stripeSecretKey) {
         return null;
     }
-    return new stripe_1.default(stripeSecretKey);
+    return new stripe_1.default(stripeSecretKey, {
+        httpClient: stripe_1.default.createFetchHttpClient(),
+    });
 }
 function getClientUrl(req) {
     const configuredUrl = process.env.CLIENT_URL ?? process.env.FRONTEND_URL;
     const requestOrigin = req.get("origin");
-    const clientUrl = configuredUrl ?? requestOrigin ?? DEFAULT_CLIENT_URL;
+    const deploymentUrl = process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : undefined;
+    // Cloudflare preserves the public Host header, including custom domains.
+    const siteUrl = process.env.APP_ENV === "production" && req.get("host")
+        ? `https://${req.get("host")}`
+        : undefined;
+    const clientUrl = configuredUrl ?? siteUrl ?? requestOrigin ?? deploymentUrl ?? DEFAULT_CLIENT_URL;
     return clientUrl.replace(/\/+$/, "");
 }
 function getQueryString(value) {
     return typeof value === "string" ? value : null;
 }
 function registerStripeRoutes(app) {
-    const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
     app.get("/api/shop/success", async (req, res) => {
-        const stripe = getStripeClient(stripeSecretKey);
+        const stripe = getStripeClient(process.env.STRIPE_SECRET_KEY);
         const sessionId = getQueryString(req.query.session_id);
         if (!stripe) {
             res.status(503).json({
@@ -53,7 +61,7 @@ function registerStripeRoutes(app) {
         }
     });
     app.post("/api/create-checkout-session", async (req, res) => {
-        const stripe = getStripeClient(stripeSecretKey);
+        const stripe = getStripeClient(process.env.STRIPE_SECRET_KEY);
         if (!stripe) {
             res.status(503).json({
                 error: "Stripe is not configured on this server.",

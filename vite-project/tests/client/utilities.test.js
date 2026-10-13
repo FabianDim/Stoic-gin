@@ -18,9 +18,9 @@ test('maps stored cart IDs to display details and the requested quantity', () =>
 test.each([
   [undefined, '/api/shop/success', '/api/shop/success'],
   ['', '/api/shop/success', '/api/shop/success'],
-  ['https://api.example///', '/api/shop/success', 'https://api.example/api/shop/success'],
-  ['https://api.example', 'api/shop/success', 'https://api.example/api/shop/success'],
-])('builds API URLs with base %s and path %s', (base, path, expected) => {
+  ['https://old-api.example///', '/api/shop/success', '/api/shop/success'],
+  ['https://old-api.example', 'api/shop/success', '/api/shop/success'],
+])('keeps API calls on this site despite legacy base %s and path %s', (base, path, expected) => {
   if (base === undefined) delete process.env.VITE_API_URL;
   else process.env.VITE_API_URL = base;
   jest.isolateModules(() => {
