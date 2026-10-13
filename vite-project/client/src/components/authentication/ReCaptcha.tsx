@@ -1,35 +1,28 @@
+import { useEffect, useImperativeHandle } from "react";
+import type { Ref } from "react";
+import { executeRecaptcha, loadRecaptcha } from "./recaptchaEnterprise";
 
-import ReCAPTCHA from "react-google-recaptcha";
-
-type Size = "normal" | "compact" | "invisible";
-type Theme = "light" | "dark";
-
-interface ReCaptchaProps {
-    onChange?: (token: string | null) => void;
-    size?: Size;
-    theme?: Theme;
-    siteKey?: string;
+export interface ReCaptchaHandle {
+  execute: () => Promise<string>;
 }
 
-const envSiteKey = (import.meta.env.VITE_GOOGLE_RECAPTCHA_CLIENT_ID as string) || "";
+interface ReCaptchaProps {
+  ref?: Ref<ReCaptchaHandle>;
+  action: string;
+}
 
-function ReCaptcha({
-    onChange,
-    size = "normal",
-    theme = "light",
-    siteKey,
-}: Readonly<ReCaptchaProps>) {
-    const key = siteKey || envSiteKey;
-    if (!key) {
-        console.warn(
-            "ReCaptcha: no site key provided. Set VITE_RECAPTCHA_KEY in your .env or pass siteKey prop."
-        );
-        return null;
-    }
+function ReCaptcha({ ref, action }: Readonly<ReCaptchaProps>) {
+  useEffect(() => {
+    // Preload the badge. Submission retries loading and reports any failure.
+    void loadRecaptcha().catch(() => undefined);
+  }, []);
 
-    return (
-        <ReCAPTCHA sitekey={key} onChange={onChange} size={size} theme={theme} />
-    );
-};
+  useImperativeHandle(ref, () => ({
+    execute: () => executeRecaptcha(action),
+  }), [action]);
+
+  // Enterprise score-based keys render Google's badge, not a checkbox.
+  return null;
+}
 
 export default ReCaptcha;

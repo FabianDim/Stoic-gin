@@ -20,3 +20,10 @@ test.each(['/checkout', '/order/success', '/order/failure', '/store/gin'])(
     expect(readFileSync(path.join(__dirname, '../../index.html'), 'utf8')).toContain('id="root"');
   },
 );
+
+test.each(['/api', '/api/create-checkout-session', '/api/shop/success', '/api/missing'])(
+  'Vercel does not rewrite API route %s to HTML', route => {
+    const config = JSON.parse(readFileSync(path.join(__dirname, '../../vercel.json'), 'utf8'));
+    expect(config.rewrites.some(rule => new RegExp(`^${rule.source}$`).test(route))).toBe(false);
+  },
+);

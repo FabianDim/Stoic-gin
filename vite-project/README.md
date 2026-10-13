@@ -3,6 +3,88 @@
 
 React/TypeScript storefront with a Node.js/Express checkout API.
 
+## Deploy frontend and API to Cloudflare Workers
+
+The `stoic-gin` Worker serves the Vite build in `dist` and the existing Express
+API under `/api`. Page URLs such as `/checkout` and `/order/success` fall back
+to React; API requests always reach Express, including direct browser visits.
+The frontend calls relative `/api/...` URLs, so no backend URL variable is needed.
+
+From `vite-project`, using Node.js 24:
+
+```sh
+npm ci
+npx wrangler login
+```
+
+Copy `.env.example` to `.env` and supply the two public Google browser keys
+before building. These are build-time settings. Never put the Stripe secret in
+a variable prefixed with `VITE_`.
+
+```sh
+npm run deploy
+npx wrangler secret put STRIPE_SECRET_KEY
+```
+
+`npm run deploy` builds and publishes both parts to
+`https://stoic-gin.<your-account-subdomain>.workers.dev`. Enter the Stripe secret
+only into Wrangler's prompt. Until the secret is configured, checkout returns
+503. The Stripe product IDs and shipping rate in `server/src` must belong to
+the same account and test/live mode as that secret. First verify checkout with
+Stripe test-mode resources before accepting real orders.
+
+For Git-based deployment in **Workers & Pages**, create a **Worker**, connect
+this repository and use:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `vite-project` |
+| Build command | `npm run build` |
+| Deploy command | `npm run deploy:worker` |
+| Build environment | Node.js 24; both `VITE_GOOGLE_*` variables from `.env.example` |
+| Runtime secret | `STRIPE_SECRET_KEY` |
+
+Add the deployed hostname to your Google Maps key's website restrictions and
+your reCAPTCHA Enterprise key's allowed domains. The contact form still needs
+a submission endpoint and server-side token assessment; deployment does not
+implement those features. PayPal is not implemented.
+
+### Add your domain later
+
+Start on `workers.dev`. When ready, add your domain as an active zone in your
+Cloudflare account (you can keep your current registrar), then attach it under
+the Worker's **Settings > Domains & Routes > Add > Custom Domain**. Cloudflare
+creates the DNS record and manages its certificate. Record the domain in
+`wrangler.jsonc` as well so later deployments retain it:
+
+```json
+"routes": [{ "pattern": "shop.your-domain.com", "custom_domain": true }]
+```
+
+API calls and Stripe success/cancel URLs follow the hostname being visited.
+Leave `CLIENT_URL` and `FRONTEND_URL` unset in production for this behavior;
+an explicit value pins Stripe's return destination. Update Google's allowed
+domains/restrictions for the new hostname too.
+
+See Cloudflare's [custom domain instructions](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+
+### Check locally
+
+```sh
+npm run build
+npm run test:worker
+```
+
+The Worker test runs the built app in Cloudflare's local runtime and intercepts
+outbound Stripe requests. It checks page/assets routing, both checkout API
+calls, server-side pricing and return URLs on a custom domain. It needs no
+credentials and makes no Stripe calls. Production latency and free-tier CPU
+usage still need checking after deployment.
+
+For manual testing, copy `.dev.vars.example` to `.dev.vars`, enter your Stripe
+test key there, and run `npm run dev:worker`. Open `http://localhost:8787`.
+Rebuild after frontend changes. Both local environment files are ignored by Git.
+
 ## Install and run
 
 Use Node.js 24, the version used in CI. From `vite-project`:

@@ -3,7 +3,9 @@ import Stripe from 'stripe';
 import { createApp } from '../../server/src/app';
 import { productsById } from '../../server/src/constants/products';
 
-jest.mock('stripe', () => jest.fn());
+jest.mock('stripe', () => Object.assign(jest.fn(), {
+  createFetchHttpClient: jest.fn(() => ({})),
+}));
 
 const createSession = jest.fn();
 const retrieveSession = jest.fn();
@@ -14,6 +16,9 @@ beforeEach(() => {
   process.env = { ...originalEnv, STRIPE_SECRET_KEY: 'sk_test_fake' };
   delete process.env.CLIENT_URL;
   delete process.env.FRONTEND_URL;
+  delete process.env.VERCEL;
+  delete process.env.VERCEL_URL;
+  delete process.env.APP_ENV;
   createSession.mockReset().mockResolvedValue({ url: 'https://checkout.stripe.com/test' });
   retrieveSession.mockReset().mockResolvedValue({
     customer_details: { name: 'Test Customer', email: 'test@example.com' },
@@ -138,7 +143,7 @@ test('returns 404 for an unknown checkout session', async () => {
   expect((await request(app).get('/api/shop/success?session_id=missing')).status).toBe(404);
 });
 
-test.each(['https://stoic-gin.vercel.app', 'https://preview-fabiandims-projects.vercel.app'])(
+test.each(['https://stoic-gin.vercel.app', 'http://localhost:5173'])(
   'permits the approved frontend origin %s', async origin => {
     const response = await request(app).options('/api/create-checkout-session').set('Origin', origin).set('Access-Control-Request-Method', 'POST');
     expect(response.status).toBe(204);

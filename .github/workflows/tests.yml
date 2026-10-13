@@ -48,11 +48,11 @@ jobs:
       - name: Run Jest with coverage thresholds
         run: npm run test:ci
 
-      - name: Type-check and build frontend
+      - name: Type-check and build frontend and function dependencies
         run: npm run build
 
-      - name: Type-check and build backend
-        run: npm run build --prefix server
+      - name: Verify Cloudflare routing and Stripe SDK in Workers runtime
+        run: npm run test:worker
 
       - name: Check committed backend JavaScript matches TypeScript
         run: |

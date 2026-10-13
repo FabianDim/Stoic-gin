@@ -9,13 +9,22 @@ function getStripeClient(stripeSecretKey: string | undefined) {
     return null;
   }
 
-  return new Stripe(stripeSecretKey);
+  return new Stripe(stripeSecretKey, {
+    httpClient: Stripe.createFetchHttpClient(),
+  });
 }
 
 function getClientUrl(req: Request) {
   const configuredUrl = process.env.CLIENT_URL ?? process.env.FRONTEND_URL;
   const requestOrigin = req.get("origin");
-  const clientUrl = configuredUrl ?? requestOrigin ?? DEFAULT_CLIENT_URL;
+  const deploymentUrl = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : undefined;
+  // Cloudflare preserves the public Host header, including custom domains.
+  const siteUrl = process.env.APP_ENV === "production" && req.get("host")
+    ? `https://${req.get("host")}`
+    : undefined;
+  const clientUrl = configuredUrl ?? siteUrl ?? requestOrigin ?? deploymentUrl ?? DEFAULT_CLIENT_URL;
 
   return clientUrl.replace(/\/+$/, "");
 }
@@ -25,10 +34,8 @@ function getQueryString(value: Request["query"][string]) {
 }
 
 export function registerStripeRoutes(app: Express) {
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
   app.get("/api/shop/success", async (req: Request, res: Response) => {
-    const stripe = getStripeClient(stripeSecretKey);
+    const stripe = getStripeClient(process.env.STRIPE_SECRET_KEY);
     const sessionId = getQueryString(req.query.session_id);
 
     if (!stripe) {
@@ -61,7 +68,7 @@ export function registerStripeRoutes(app: Express) {
   app.post(
     "/api/create-checkout-session",
     async (req: Request, res: Response) => {
-      const stripe = getStripeClient(stripeSecretKey);
+      const stripe = getStripeClient(process.env.STRIPE_SECRET_KEY);
 
       if (!stripe) {
         res.status(503).json({

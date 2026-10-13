@@ -7,7 +7,7 @@ const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const app_1 = require("./app");
 const app = (0, app_1.createApp)();
-const port = Number(process.env.PORT ?? 5001);
+const port = Number(process.env.PORT ?? 5000);
 AppRun();
 function AppRun() {
     app.listen(port, () => {
