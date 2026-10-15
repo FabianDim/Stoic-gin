@@ -1,8 +1,10 @@
 import express from "express";
 import cors from "cors";
 import { registerStripeRoutes } from "./stripe-intergration";
+import { registerContactRoutes } from "./contact";
+import type { SaveContact } from "./contact";
 
-export function createApp() {
+export function createApp(options: { saveContact?: SaveContact } = {}) {
   const app = express();
   app.use(cors((req: express.Request, callback) => {
     const origin = req.get("origin");
@@ -30,5 +32,6 @@ export function createApp() {
   });
   app.use(express.json());
   registerStripeRoutes(app);
+  registerContactRoutes(app, options.saveContact);
   return app;
 }

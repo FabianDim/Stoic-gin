@@ -39,7 +39,7 @@ test('Cloudflare serves the storefront and executes the real Stripe SDK', async 
 
   try {
     await t.test('direct page links serve React, including after Stripe redirects', async () => {
-      for (const path of ['/', '/checkout', '/order/success?session_id=cs_test_local', '/store/gin']) {
+      for (const path of ['/', '/checkout', '/order/success?session_id=cs_test_local', '/store/gin', '/silver-muse', '/silver-muse/winter', '/silver-muse/archives/07-2024']) {
         const response = await mf.dispatchFetch(`https://stoic-gin.example.workers.dev${path}`);
         assert.equal(response.status, 200, path);
         const html = await response.text();
@@ -53,6 +53,16 @@ test('Cloudflare serves the storefront and executes the real Stripe SDK', async 
         }
       }
       assert.equal(stripeRequests.length, 0);
+    });
+
+    await t.test('all Silver Muse images are served locally', async () => {
+      const blog = JSON.parse(readFileSync('client/src/content/silver-muse.json', 'utf8'));
+      for (const image of [blog.heroImage, blog.author.image, ...blog.posts.map(post => post.image)]) {
+        const response = await mf.dispatchFetch(`https://shop.example.com${image}`);
+        assert.equal(response.status, 200, image);
+        assert.match(response.headers.get('content-type'), /^image\//);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync(`public${image}`));
+      }
     });
 
     await t.test('checkout uses the current domain for Stripe returns', async () => {

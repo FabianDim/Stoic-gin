@@ -14,6 +14,23 @@ import ReCaptcha from './authentication/ReCaptcha';
 import type { ReCaptchaHandle } from './authentication/ReCaptcha';
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { getApiUrl } from "@/constants/APIConstants";
+
+async function submitContact(data: FormData, recaptchaToken: string) {
+  const response = await fetch(getApiUrl("/api/contact"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: data.get("email"), name: data.get("name"), comment: data.get("comment"),
+      marketing: data.get("marketing") === "on", recaptchaToken,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success !== true) {
+    throw new Error(result.error ?? "Your message could not be saved. Please try again later.");
+  }
+}
 
 interface ContactFormProps {
   // The receiving endpoint must assess the token with action CONTACT before sending.
@@ -25,22 +42,26 @@ function ContactForm({ onSubmit }: Readonly<ContactFormProps>) {
   const submitting = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     submitting.current = true;
     setIsSubmitting(true);
     setError(null);
+    setSuccess(false);
     try {
       if (!captcha.current) throw new Error("reCAPTCHA is not ready. Please try again.");
       const token = await captcha.current.execute();
       // Generate a fresh token for each attempt; tokens are short-lived and single-use.
-      if (onSubmit) await onSubmit(data, token);
-      else setError("Your message has not been sent. Please contact us directly for now.");
-    } catch {
-      setError("Unable to submit your message. Please check your connection and try again.");
+      await (onSubmit ?? submitContact)(data, token);
+      setSuccess(true);
+      form.reset();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to submit your message. Please try again.");
     } finally {
       submitting.current = false;
       setIsSubmitting(false);
@@ -48,14 +69,14 @@ function ContactForm({ onSubmit }: Readonly<ContactFormProps>) {
   }
 
   return (
-    <Stack component="form" onSubmit={handleSubmit} spacing={4} sx={{ minWidth: "50vh" }}>
+    <Stack component="form" onSubmit={handleSubmit} spacing={4} sx={{ width: "100%", maxWidth: 560 }}>
       <FormControl required>
         <InputLabel htmlFor="contact-email">Email</InputLabel>
-        <Input id="contact-email" name="email" type="email" required />
+        <Input id="contact-email" name="email" type="email" required inputProps={{ maxLength: 254 }} />
       </FormControl>
       <FormControl required>
         <InputLabel htmlFor="contact-name">Name</InputLabel>
-        <Input id="contact-name" name="name" required />
+        <Input id="contact-name" name="name" required inputProps={{ maxLength: 120 }} />
       </FormControl>
       <FormControl sx={{ display: "flex" }}>
         <TextField
@@ -64,6 +85,7 @@ function ContactForm({ onSubmit }: Readonly<ContactFormProps>) {
           multiline
           sx={{ display: "flex" }}
           placeholder="Comment"
+          slotProps={{ htmlInput: { maxLength: 5000 } }}
         ></TextField>
       </FormControl>
       <FormControl
@@ -87,8 +109,9 @@ function ContactForm({ onSubmit }: Readonly<ContactFormProps>) {
           </Typography>
         </Box>
       </FormControl>
-      <ReCaptcha ref={captcha} action="CONTACT" />
+      <ReCaptcha ref={captcha} action="CONTACT" onError={setError} />
       {error && <Alert severity="error">{error}</Alert>}
+      {success && <Alert severity="success">Thank you. Your message has been received.</Alert>}
       <Button sx={{ backgroundColor: "Menu" }} type="submit" disabled={isSubmitting}>
         <Typography>{isSubmitting ? "Submitting…" : "Submit"}</Typography>
       </Button>
