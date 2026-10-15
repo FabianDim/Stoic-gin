@@ -8,9 +8,16 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api", "/api/*"]
+    "run_worker_first": ["/api", "/api/*"],
   },
   "vars": {
-    "APP_ENV": "production"
-  }
+    "APP_ENV": "production",
+    "CLIENT_URL": "https://stoic-gin.vercel.app/",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_fu-EhYg9pGJNpUPqsItGdw_0VOkRIBM",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://fkzyaozndjqlkjiyjoja.supabase.co",
+    "RECAPTCHA_ALLOWED_HOSTNAMES": "localhost,127.0.0.1,stoic-gin.fdimento33.workers.dev",
+    "RECAPTCHA_PROJECT_ID": "6LcO1O8tAAAAAPIT4Mhmb4rV08T2lKs5HH7jg1bC",
+    "RECAPTCHA_SITE_KEY": "6LcdvdYtAAAAAEbJsLS6QIgsfnxXN7IGoTA-1tNk",
+    "SUPABASE_URL": "https://fkzyaozndjqlkjiyjoja.supabase.co",
+  },
 }
