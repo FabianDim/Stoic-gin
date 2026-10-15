@@ -19,14 +19,11 @@ function getStripeClient(stripeSecretKey) {
 function getClientUrl(req) {
     const configuredUrl = process.env.CLIENT_URL ?? process.env.FRONTEND_URL;
     const requestOrigin = req.get("origin");
-    const deploymentUrl = process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : undefined;
     // Cloudflare preserves the public Host header, including custom domains.
     const siteUrl = process.env.APP_ENV === "production" && req.get("host")
         ? `https://${req.get("host")}`
         : undefined;
-    const clientUrl = configuredUrl ?? siteUrl ?? requestOrigin ?? deploymentUrl ?? DEFAULT_CLIENT_URL;
+    const clientUrl = configuredUrl ?? siteUrl ?? requestOrigin ?? DEFAULT_CLIENT_URL;
     return clientUrl.replace(/\/+$/, "");
 }
 function getQueryString(value) {

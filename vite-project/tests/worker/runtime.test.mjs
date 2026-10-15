@@ -34,7 +34,7 @@ test('Cloudflare serves the storefront and executes the Stripe and contact integ
     outboundService: async request => {
       const url = new URL(request.url);
       if (url.hostname === 'recaptchaenterprise.googleapis.com') {
-        assert.equal(request.headers.get('X-Goog-Api-Key'), 'api-key-local-only');
+        assert.equal(url.searchParams.get('key'), 'api-key-local-only');
         const { event } = await request.json();
         assert.equal(event.siteKey, 'site-key-local-only');
         assert.equal(event.expectedAction, 'CONTACT');

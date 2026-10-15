@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ContactForm from '@/components/ContactForm';
 import userEvent from '@testing-library/user-event';
-import { executeRecaptcha, loadRecaptcha } from '@/components/authentication/recaptchaEnterprise';
+import { executeRecaptcha, loadRecaptcha, renderRecaptcha } from '@/components/authentication/recaptchaEnterprise';
 
 jest.mock('@/components/authentication/recaptchaEnterprise', () => ({
   loadRecaptcha: jest.fn(),
   executeRecaptcha: jest.fn(),
+  renderRecaptcha: jest.fn(),
 }));
 
 const originalFetch = globalThis.fetch;
@@ -17,6 +18,7 @@ beforeEach(() => {
     json: async () => ({ success: true }),
   });
   loadRecaptcha.mockResolvedValue({});
+  renderRecaptcha.mockResolvedValue(jest.fn());
   executeRecaptcha.mockReset();
   executeRecaptcha.mockResolvedValue('fresh-token');
 });

@@ -29,7 +29,7 @@ test('shares the script load and waits for Enterprise readiness before executing
   await jest.advanceTimersByTimeAsync(0);
   const scripts = document.querySelectorAll('script[src*="recaptcha/enterprise.js"]');
   expect(scripts).toHaveLength(1);
-  expect(scripts[0].src).toContain('render=test-site-key');
+  expect(scripts[0].src).toBe('https://www.google.com/recaptcha/enterprise.js');
   expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   expect(globalThis.fetch).toHaveBeenCalledWith('/api/contact/config', expect.any(Object));
   window.grecaptcha = { enterprise: { ready: callback => { ready = callback; }, execute } };
@@ -44,9 +44,12 @@ test('shares the script load and waits for Enterprise readiness before executing
 
 test('allows retry after a blocked script', async () => {
   const first = loadRecaptcha();
-  const rejected = expect(first).rejects.toThrow('Unable to load reCAPTCHA');
   await jest.advanceTimersByTimeAsync(0);
   document.querySelector('script[src*="recaptcha/enterprise.js"]').dispatchEvent(new Event('error'));
+  const fallback = document.querySelector('script[src*="recaptcha/enterprise.js"]');
+  expect(fallback.src).toContain('www.recaptcha.net/recaptcha/enterprise.js');
+  fallback.dispatchEvent(new Event('error'));
+  const rejected = expect(first).rejects.toThrow('Unable to load reCAPTCHA');
   await rejected;
   const retry = loadRecaptcha();
   expect(retry).not.toBe(first);

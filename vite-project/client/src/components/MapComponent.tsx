@@ -125,7 +125,7 @@ function MapComponent({ isLoaded }: Props) {
 
           markerLocations.push(marker);
 
-          marker.addListener("click", () => {
+          marker.addEventListener("gmp-click", () => {
             setActiveMarker(pos);
             setInfoWindowContent(`
               <div>

@@ -2,8 +2,24 @@ import { getApiUrl } from "@/constants/APIConstants";
 
 interface RecaptchaEnterprise {
   ready: (callback: () => void) => void;
-  execute: (siteKey: string, options: { action: string }) => Promise<string>;
+  render?: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      action: string;
+      callback: (token: string) => void;
+      "expired-callback": () => void;
+      "error-callback": () => void;
+    },
+  ) => number;
+  reset?: (widgetId?: number) => void;
+  execute?: (siteKey: string, options: { action: string }) => Promise<string>;
 }
+
+const RECAPTCHA_SCRIPT_HOSTS = [
+  "https://www.google.com/recaptcha/enterprise.js",
+  "https://www.recaptcha.net/recaptcha/enterprise.js",
+];
 
 declare global {
   interface Window {
@@ -15,6 +31,8 @@ declare global {
 // use the same key. There is no hardcoded key or build-time fallback.
 let siteKey = "";
 let loading: Promise<RecaptchaEnterprise> | undefined;
+let checkboxToken: string | null = null;
+let resetCheckbox: (() => void) | undefined;
 
 async function getSiteKey() {
   try {
@@ -36,19 +54,20 @@ export function loadRecaptcha(): Promise<RecaptchaEnterprise> {
   loading = getSiteKey().then(key => {
     siteKey = key;
     return new Promise<RecaptchaEnterprise>((resolve, reject) => {
-    const script = document.createElement("script");
+    let script: HTMLScriptElement | undefined;
+    let sourceIndex = 0;
     const timeout = window.setTimeout(fail, 15000);
 
     function fail() {
       window.clearTimeout(timeout);
-      script.remove();
+      script?.remove();
       reject(new Error("Unable to load reCAPTCHA. Please try again."));
     }
 
     function ready() {
       const enterprise = window.grecaptcha?.enterprise;
       if (!enterprise) {
-        fail();
+        tryNextSource();
         return;
       }
       enterprise.ready(() => {
@@ -57,16 +76,29 @@ export function loadRecaptcha(): Promise<RecaptchaEnterprise> {
       });
     }
 
+    function tryNextSource() {
+      if (sourceIndex >= RECAPTCHA_SCRIPT_HOSTS.length) {
+        fail();
+        return;
+      }
+      script?.remove();
+      script = document.createElement("script");
+      script.src = RECAPTCHA_SCRIPT_HOSTS[sourceIndex];
+      script.async = true;
+      script.onerror = () => {
+        sourceIndex += 1;
+        tryNextSource();
+      };
+      script.onload = ready;
+      document.head.appendChild(script);
+    }
+
     if (window.grecaptcha?.enterprise) {
       ready();
       return;
     }
 
-    script.src = `https://www.google.com/recaptcha/enterprise.js?render=${encodeURIComponent(siteKey)}`;
-    script.async = true;
-    script.onerror = fail;
-    script.onload = ready;
-    document.head.appendChild(script);
+    tryNextSource();
     });
   }).catch((error: unknown) => {
     loading = undefined;
@@ -76,16 +108,49 @@ export function loadRecaptcha(): Promise<RecaptchaEnterprise> {
   return loading;
 }
 
-export async function executeRecaptcha(action: string): Promise<string> {
+export async function renderRecaptcha(
+  container: HTMLElement,
+  action: string,
+  onToken: (token: string) => void,
+  onError: () => void,
+): Promise<() => void> {
   const enterprise = await loadRecaptcha();
+  if (!enterprise.render) return () => undefined;
+  const widgetId = enterprise.render(container, {
+    sitekey: siteKey,
+    action,
+    callback: token => {
+      checkboxToken = token;
+      onToken(token);
+    },
+    "expired-callback": onError,
+    "error-callback": onError,
+  });
+  const reset = () => enterprise.reset?.(widgetId);
+  resetCheckbox = reset;
+  return () => {
+    reset();
+    if (resetCheckbox === reset) resetCheckbox = undefined;
+    checkboxToken = null;
+  };
+}
+
+export async function executeRecaptcha(action: string): Promise<string> {
+  if (checkboxToken) {
+    const token = checkboxToken;
+    checkboxToken = null;
+    resetCheckbox?.();
+    return token;
+  }
+
+  const enterprise = await loadRecaptcha();
+  if (!enterprise.execute) throw new Error("Please complete the reCAPTCHA check, then try again.");
   let timeout: number | undefined;
   try {
     const token = await Promise.race([
       enterprise.execute(siteKey, { action }),
       new Promise<never>((_, reject) => {
-        timeout = window.setTimeout(() => {
-          reject(new Error("reCAPTCHA timed out. Please try again."));
-        }, 15000);
+        timeout = window.setTimeout(() => reject(new Error("reCAPTCHA timed out. Please try again.")), 15000);
       }),
     ]);
     if (!token) throw new Error("reCAPTCHA did not return a token. Please try again.");

@@ -32,10 +32,10 @@ export async function verifyContactToken(token: string) {
   let assessment;
   try {
     const response = await fetch(
-      `https://recaptchaenterprise.googleapis.com/v1/projects/${encodeURIComponent(project)}/assessments`,
+      `https://recaptchaenterprise.googleapis.com/v1/projects/${encodeURIComponent(project)}/assessments?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event: { token, siteKey, expectedAction: ACTION } }),
         signal: AbortSignal.timeout(8000),
       },

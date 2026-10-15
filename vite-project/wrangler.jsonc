@@ -14,11 +14,14 @@
   "vars": {
     "APP_ENV": "production",
     "CLIENT_URL": "https://stoic-gin.vercel.app/",
+    "VITE_GOOGLE_MAP_API_KEY": "AIzaSyCluENFjms8jDAgikniWIZa-xYq2N_oxcM",
+    "VITE_GOOGLE_RECAPTCHA_CLIENT_ID": "6LdMYewtAAAAALe01Jvdsk8zH-odv6pDJsXU-6K-",
+    "VITE_GOOGLE_MAP_ID": "ab020d3e440614b4cd633254",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_fu-EhYg9pGJNpUPqsItGdw_0VOkRIBM",
     "NEXT_PUBLIC_SUPABASE_URL": "https://fkzyaozndjqlkjiyjoja.supabase.co",
     "RECAPTCHA_ALLOWED_HOSTNAMES": "localhost,127.0.0.1,stoic-gin.fdimento33.workers.dev",
-    "RECAPTCHA_PROJECT_ID": "6LcO1O8tAAAAAPIT4Mhmb4rV08T2lKs5HH7jg1bC",
-    "RECAPTCHA_SITE_KEY": "6LcdvdYtAAAAAEbJsLS6QIgsfnxXN7IGoTA-1tNk",
+    "RECAPTCHA_PROJECT_ID": "stoic-gin",
+    "RECAPTCHA_SITE_KEY": "6LdMYewtAAAAALe01Jvdsk8zH-odv6pDJsXU-6K-",
     "SUPABASE_URL": "https://fkzyaozndjqlkjiyjoja.supabase.co",
   },
 }
