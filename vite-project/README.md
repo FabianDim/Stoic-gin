@@ -3,6 +3,57 @@
 
 React/TypeScript storefront with a Node.js/Express checkout API.
 
+## Supabase database
+
+Run Supabase CLI commands from `vite-project`, where `supabase/config.toml`
+and `supabase/migrations` live. The server's application client lives in
+`server/src/database/database-singleton.ts`; it is separate from the CLI setup.
+Do not initialize a second Supabase configuration inside `server`.
+
+To capture the existing hosted schema, run
+`npx supabase db pull initial_schema --schema public`
+from `vite-project` with Docker running and the project linked. Review and
+commit the generated migration. Local connection metadata in `supabase/.temp`
+stays ignored by Git.
+
+## Contact submissions
+
+The contact form posts to `/api/contact`. The server validates the fields and
+assesses a fresh reCAPTCHA Enterprise token before inserting into `contacts`.
+Both the Node server and Cloudflare Worker use the same Supabase save handler.
+Marketing consent is optional. The UI confirms success only after storage
+succeeds, and preserves the message when a request fails.
+
+For local development, add the settings listed in `server/.env.example` to
+`server/.env`, preserving existing values. Contact submissions require
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RECAPTCHA_SITE_KEY`,
+`RECAPTCHA_PROJECT_ID`, `RECAPTCHA_API_KEY`, and `RECAPTCHA_ALLOWED_HOSTNAMES`.
+Use a server-only Supabase secret key; the publishable key is not a substitute
+for this backend storage client. The Google API key must permit reCAPTCHA
+Enterprise assessments in the configured project. Allow the development
+hostname on the reCAPTCHA site key as well.
+
+Run `npm run dev` from `vite-project` to start both Vite and the API server.
+Vite forwards `/api` requests to port 5000. Running only the frontend will not
+allow submissions. The frontend obtains its public CAPTCHA key from
+`/api/contact/config`.
+
+For deployment, configure the same server settings on the Worker, using
+production hostnames in `RECAPTCHA_ALLOWED_HOSTNAMES`. Store secret keys as
+Worker secrets, never in `VITE_` variables. Missing settings return an error
+instead of reporting that a message was saved.
+
+In Cloudflare, open **Workers & Pages > stoic-gin > Settings > Variables and
+Secrets**. Add `SUPABASE_SECRET_KEY` and `RECAPTCHA_API_KEY` as secrets. Add
+`SUPABASE_URL`, `RECAPTCHA_SITE_KEY`, `RECAPTCHA_PROJECT_ID`, and
+`RECAPTCHA_ALLOWED_HOSTNAMES` as text variables. Hostnames must not include
+`https://` or paths; use commas when accepting more than one hostname.
+These are Worker runtime bindings, separate from build variables. Changes to
+`server/.env` only affect the local Node server, not the deployed Worker.
+Wrangler's `keep_vars` setting preserves dashboard-managed text variables on deploy.
+Save/deploy the settings, and deploy the current application code to enable
+the contact handler on the hosted site.
+
 ## Deploy frontend and API to Cloudflare Workers
 
 The `stoic-gin` Worker serves the Vite build in `dist` and the existing Express
@@ -45,9 +96,8 @@ this repository and use:
 | Runtime secret | `STRIPE_SECRET_KEY` |
 
 Add the deployed hostname to your Google Maps key's website restrictions and
-your reCAPTCHA Enterprise key's allowed domains. The contact form still needs
-a submission endpoint and server-side token assessment; deployment does not
-implement those features. PayPal is not implemented.
+your reCAPTCHA Enterprise key's allowed domains. Configure the contact settings
+above to enable submissions. PayPal is not implemented.
 
 ### Add your domain later
 

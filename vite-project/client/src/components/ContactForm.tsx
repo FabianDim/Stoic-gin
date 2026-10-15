@@ -4,6 +4,7 @@ import {
   Button,
   Checkbox,
   FormControl,
+  FormControlLabel,
   Input,
   InputLabel,
   Stack,
@@ -25,6 +26,8 @@ async function submitContact(data: FormData, recaptchaToken: string) {
       marketing: data.get("marketing") === "on", recaptchaToken,
     }),
     signal: AbortSignal.timeout(20000),
+  }).catch(() => {
+    throw new Error("Unable to reach the server to confirm your submission. Please try again.");
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result.success !== true) {
@@ -89,7 +92,6 @@ function ContactForm({ onSubmit }: Readonly<ContactFormProps>) {
         ></TextField>
       </FormControl>
       <FormControl
-        required
         sx={{
           display: "flex",
           justifyItems: "center",
@@ -103,10 +105,10 @@ function ContactForm({ onSubmit }: Readonly<ContactFormProps>) {
             alignItems: "center",
           }}
         >
-          <Checkbox name="marketing" sx={{ width: "fit-content" }} defaultChecked />
-          <Typography>
-            *I agree to receiving marketing and promotional materials
-          </Typography>
+          <FormControlLabel
+            control={<Checkbox name="marketing" defaultChecked />}
+            label="I agree to receive marketing and promotional materials (optional)"
+          />
         </Box>
       </FormControl>
       <ReCaptcha ref={captcha} action="CONTACT" onError={setError} />
