@@ -9,13 +9,17 @@ export interface ReCaptchaHandle {
 interface ReCaptchaProps {
   ref?: Ref<ReCaptchaHandle>;
   action: string;
+  onError?: (message: string) => void;
 }
 
-function ReCaptcha({ ref, action }: Readonly<ReCaptchaProps>) {
+function ReCaptcha({ ref, action, onError }: Readonly<ReCaptchaProps>) {
   useEffect(() => {
-    // Preload the badge. Submission retries loading and reports any failure.
-    void loadRecaptcha().catch(() => undefined);
-  }, []);
+    let active = true;
+    void loadRecaptcha().catch((error: unknown) => {
+      if (active) onError?.(error instanceof Error ? error.message : "Unable to load security verification.");
+    });
+    return () => { active = false; };
+  }, [onError]);
 
   useImperativeHandle(ref, () => ({
     execute: () => executeRecaptcha(action),

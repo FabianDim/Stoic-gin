@@ -138,7 +138,9 @@ function Banner() {
                 <MenuItem onClick={() => navigate("/connect")}>
                   Connect
                 </MenuItem>
-                <MenuItem onClick={() => navigate("/")}>Why Stoic?</MenuItem>
+                <MenuItem onClick={() => { navigate("/silver-muse"); handleClose(); }}>
+                  Silver Muse Blog
+                </MenuItem>
                 <MenuItem onClick={() => navigate("/")}>More...</MenuItem>
                 <Button onClick={() => navigate("/store")}>Buy Now</Button>
               </Menu>
@@ -166,11 +168,8 @@ function Banner() {
               <Button onClick={() => navigate("/connect")} sx={navButtonSx}>
                 Connect
               </Button>
-              <Button onClick={() => navigate("/")} sx={navButtonSx}>
+              <Button onClick={() => navigate("/silver-muse")} sx={navButtonSx}>
                 Silver Muse Blog
-              </Button>
-              <Button onClick={() => navigate("/")} sx={navButtonSx}>
-                Why Stoic?
               </Button>
 
               {windowSmall ? (
