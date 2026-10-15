@@ -16,8 +16,6 @@ beforeEach(() => {
   process.env = { ...originalEnv, STRIPE_SECRET_KEY: 'sk_test_fake' };
   delete process.env.CLIENT_URL;
   delete process.env.FRONTEND_URL;
-  delete process.env.VERCEL;
-  delete process.env.VERCEL_URL;
   delete process.env.APP_ENV;
   createSession.mockReset().mockResolvedValue({ url: 'https://checkout.stripe.com/test' });
   retrieveSession.mockReset().mockResolvedValue({
@@ -53,12 +51,14 @@ test('creates an AUD checkout using server prices, not client-supplied prices', 
 });
 
 test.each([
-  [{}, 'https://stoic-gin.vercel.app'],
+  [{}, 'https://stoic-gin.example.workers.dev'],
   [{ FRONTEND_URL: 'https://frontend.example///' }, 'https://frontend.example'],
   [{ CLIENT_URL: 'https://client.example/', FRONTEND_URL: 'https://ignored.example' }, 'https://client.example'],
 ])('uses configured return URL or request origin: %j', async (env, expected) => {
   Object.assign(process.env, env);
-  const response = await checkout().set('Origin', 'https://stoic-gin.vercel.app');
+  const response = await checkout()
+    .set('Host', 'stoic-gin.example.workers.dev')
+    .set('Origin', 'https://stoic-gin.example.workers.dev');
   expect(response.status).toBe(200);
   expect(createSession).toHaveBeenCalledWith(expect.objectContaining({
     cancel_url: `${expected}/checkout`,
@@ -143,9 +143,11 @@ test('returns 404 for an unknown checkout session', async () => {
   expect((await request(app).get('/api/shop/success?session_id=missing')).status).toBe(404);
 });
 
-test.each(['https://stoic-gin.vercel.app', 'http://localhost:5173'])(
+test.each(['https://stoic-gin.example.workers.dev', 'http://localhost:5173'])(
   'permits the approved frontend origin %s', async origin => {
-    const response = await request(app).options('/api/create-checkout-session').set('Origin', origin).set('Access-Control-Request-Method', 'POST');
+    const response = await request(app).options('/api/create-checkout-session')
+      .set('Host', 'stoic-gin.example.workers.dev')
+      .set('Origin', origin).set('Access-Control-Request-Method', 'POST');
     expect(response.status).toBe(204);
     expect(response.headers['access-control-allow-origin']).toBe(origin);
   },

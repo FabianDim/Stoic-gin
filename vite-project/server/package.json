@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.ts",
   "scripts": {
-    "dev": "nodemon --watch src --watch ../shared --exec \"ts-node -r tsconfig-paths/register --project tsconfig.json src/index.ts\"",
+    "dev": "nodemon --watch src --watch ../shared --watch .env --ext ts,json,env --exec \"ts-node --prefer-ts-exts -r tsconfig-paths/register --project tsconfig.json src/index.ts\"",
     "build": "tsc",
     "start": "node ./src/index.js"
   },

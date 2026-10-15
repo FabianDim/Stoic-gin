@@ -1,9 +1,14 @@
 let loadRecaptcha;
 let executeRecaptcha;
+const originalFetch = globalThis.fetch;
+afterAll(() => { globalThis.fetch = originalFetch; });
 
 beforeEach(() => {
   jest.resetModules();
   jest.useFakeTimers();
+  globalThis.fetch = jest.fn().mockResolvedValue({
+    ok: true, json: async () => ({ siteKey: 'test-site-key' }),
+  });
   delete window.grecaptcha;
   delete process.env.VITE_GOOGLE_RECAPTCHA_CLIENT_ID;
   ({ loadRecaptcha, executeRecaptcha } = require('@/components/authentication/recaptchaEnterprise'));
@@ -21,15 +26,18 @@ test('shares the script load and waits for Enterprise readiness before executing
   const first = loadRecaptcha();
   expect(loadRecaptcha()).toBe(first);
   const token = executeRecaptcha('CONTACT');
+  await jest.advanceTimersByTimeAsync(0);
   const scripts = document.querySelectorAll('script[src*="recaptcha/enterprise.js"]');
   expect(scripts).toHaveLength(1);
-  expect(scripts[0].src).toContain('render=6LcdvdYtAAAAAEbJsLS6QIgsfnxXN7IGoTA-1tNk');
+  expect(scripts[0].src).toContain('render=test-site-key');
+  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  expect(globalThis.fetch).toHaveBeenCalledWith('/api/contact/config', expect.any(Object));
   window.grecaptcha = { enterprise: { ready: callback => { ready = callback; }, execute } };
   scripts[0].dispatchEvent(new Event('load'));
   expect(execute).not.toHaveBeenCalled();
   ready();
   await expect(token).resolves.toBe('fresh-token');
-  expect(execute).toHaveBeenCalledWith('6LcdvdYtAAAAAEbJsLS6QIgsfnxXN7IGoTA-1tNk', { action: 'CONTACT' });
+  expect(execute).toHaveBeenCalledWith('test-site-key', { action: 'CONTACT' });
   await executeRecaptcha('CONTACT');
   expect(execute).toHaveBeenCalledTimes(2);
 });
@@ -37,10 +45,12 @@ test('shares the script load and waits for Enterprise readiness before executing
 test('allows retry after a blocked script', async () => {
   const first = loadRecaptcha();
   const rejected = expect(first).rejects.toThrow('Unable to load reCAPTCHA');
+  await jest.advanceTimersByTimeAsync(0);
   document.querySelector('script[src*="recaptcha/enterprise.js"]').dispatchEvent(new Event('error'));
   await rejected;
   const retry = loadRecaptcha();
   expect(retry).not.toBe(first);
+  await jest.advanceTimersByTimeAsync(0);
   const enterprise = { ready: callback => callback(), execute: jest.fn() };
   window.grecaptcha = { enterprise };
   document.querySelector('script[src*="recaptcha/enterprise.js"]').dispatchEvent(new Event('load'));
@@ -59,7 +69,17 @@ test('times out if token generation never completes', async () => {
     ready: callback => callback(),
     execute: () => new Promise(() => {}),
   } };
-  const result = expect(executeRecaptcha('CONTACT')).rejects.toThrow('reCAPTCHA timed out');
+  const result = expect(executeRecaptcha('CONTACT')).rejects.toThrow('Security verification failed');
   await jest.advanceTimersByTimeAsync(15000);
   await result;
+});
+
+test('can retry configuration loading after the API is unavailable', async () => {
+  globalThis.fetch.mockResolvedValueOnce({ ok: false });
+  await expect(loadRecaptcha()).rejects.toThrow('contact form is temporarily unavailable');
+  expect(document.querySelector('script[src*="recaptcha/enterprise.js"]')).toBeNull();
+  const enterprise = { ready: callback => callback(), execute: jest.fn() };
+  window.grecaptcha = { enterprise };
+  await expect(loadRecaptcha()).resolves.toBe(enterprise);
+  expect(globalThis.fetch).toHaveBeenCalledTimes(2);
 });

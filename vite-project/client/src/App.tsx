@@ -8,6 +8,7 @@ import StoicGinProductPage from "./pages/ItemPages/GinProductPage";
 import Checkout from "./pages/Checkout";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
 import OrderFailurePage from "./pages/OrderFailurePage";
+import SilverMuse from "./pages/SilverMuse";
 
 function App() {
   return (
@@ -15,6 +16,10 @@ function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/locations" element={<Locations />} />
       <Route path="/connect" element={<ConnectToUs />} />
+      <Route path="/silver-muse" element={<SilverMuse />} />
+      <Route path="/silver-muse/archives/:archive" element={<SilverMuse />} />
+      <Route path="/silver-muse/category/all" element={<SilverMuse />} />
+      <Route path="/silver-muse/:slug" element={<SilverMuse />} />
       <Route path="/store" element={<StoreFront />} />
       <Route path="/store/gin" element={<StoicGinProductPage />} />
       <Route path="/checkout" element={<Checkout />} />

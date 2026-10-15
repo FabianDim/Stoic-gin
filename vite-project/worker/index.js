@@ -1,7 +1,8 @@
 import { httpServerHandler } from "cloudflare:node";
 import { createApp } from "../server/src/app.ts";
+import { saveContact } from "../server/src/database/contacts.ts";
 
-const app = createApp();
+const app = createApp({ saveContact });
 app.listen(3000);
 
 const handler = httpServerHandler({ port: 3000 });
