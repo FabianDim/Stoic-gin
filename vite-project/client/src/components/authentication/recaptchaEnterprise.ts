@@ -41,69 +41,74 @@ async function getSiteKey() {
     });
     if (!response.ok) throw new Error("Configuration unavailable");
     const data = await response.json();
-    if (typeof data.siteKey !== "string" || !data.siteKey.trim()) throw new Error("Missing site key");
+    if (typeof data.siteKey !== "string" || !data.siteKey.trim())
+      throw new Error("Missing site key");
     return data.siteKey.trim();
   } catch {
-    throw new Error("The contact form is temporarily unavailable. Please try again later.");
+    throw new Error(
+      "The contact form is temporarily unavailable. Please try again later.",
+    );
   }
 }
 
 export function loadRecaptcha(): Promise<RecaptchaEnterprise> {
   if (loading) return loading;
 
-  loading = getSiteKey().then(key => {
-    siteKey = key;
-    return new Promise<RecaptchaEnterprise>((resolve, reject) => {
-    let script: HTMLScriptElement | undefined;
-    let sourceIndex = 0;
-    const timeout = window.setTimeout(fail, 15000);
+  loading = getSiteKey()
+    .then((key) => {
+      siteKey = key;
+      return new Promise<RecaptchaEnterprise>((resolve, reject) => {
+        let script: HTMLScriptElement | undefined;
+        let sourceIndex = 0;
+        const timeout = window.setTimeout(fail, 15000);
 
-    function fail() {
-      window.clearTimeout(timeout);
-      script?.remove();
-      reject(new Error("Unable to load reCAPTCHA. Please try again."));
-    }
+        function fail() {
+          window.clearTimeout(timeout);
+          script?.remove();
+          reject(new Error("Unable to load reCAPTCHA. Please try again."));
+        }
 
-    function ready() {
-      const enterprise = window.grecaptcha?.enterprise;
-      if (!enterprise) {
+        function ready() {
+          const enterprise = window.grecaptcha?.enterprise;
+          if (!enterprise) {
+            tryNextSource();
+            return;
+          }
+          enterprise.ready(() => {
+            window.clearTimeout(timeout);
+            resolve(enterprise);
+          });
+        }
+
+        function tryNextSource() {
+          if (sourceIndex >= RECAPTCHA_SCRIPT_HOSTS.length) {
+            fail();
+            return;
+          }
+          script?.remove();
+          script = document.createElement("script");
+          script.src = RECAPTCHA_SCRIPT_HOSTS[sourceIndex];
+          script.async = true;
+          script.onerror = () => {
+            sourceIndex += 1;
+            tryNextSource();
+          };
+          script.onload = ready;
+          document.head.appendChild(script);
+        }
+
+        if (window.grecaptcha?.enterprise) {
+          ready();
+          return;
+        }
+
         tryNextSource();
-        return;
-      }
-      enterprise.ready(() => {
-        window.clearTimeout(timeout);
-        resolve(enterprise);
       });
-    }
-
-    function tryNextSource() {
-      if (sourceIndex >= RECAPTCHA_SCRIPT_HOSTS.length) {
-        fail();
-        return;
-      }
-      script?.remove();
-      script = document.createElement("script");
-      script.src = RECAPTCHA_SCRIPT_HOSTS[sourceIndex];
-      script.async = true;
-      script.onerror = () => {
-        sourceIndex += 1;
-        tryNextSource();
-      };
-      script.onload = ready;
-      document.head.appendChild(script);
-    }
-
-    if (window.grecaptcha?.enterprise) {
-      ready();
-      return;
-    }
-
-    tryNextSource();
+    })
+    .catch((error: unknown) => {
+      loading = undefined;
+      throw error;
     });
-  }).catch((error: unknown) => {
-    loading = undefined;
-    throw error;
-  });
 
   return loading;
 }
@@ -119,7 +124,7 @@ export async function renderRecaptcha(
   const widgetId = enterprise.render(container, {
     sitekey: siteKey,
     action,
-    callback: token => {
+    callback: (token) => {
       checkboxToken = token;
       onToken(token);
     },
@@ -144,19 +149,26 @@ export async function executeRecaptcha(action: string): Promise<string> {
   }
 
   const enterprise = await loadRecaptcha();
-  if (!enterprise.execute) throw new Error("Please complete the reCAPTCHA check, then try again.");
+  if (!enterprise.execute)
+    throw new Error("Please complete the reCAPTCHA check, then try again.");
   let timeout: number | undefined;
   try {
     const token = await Promise.race([
       enterprise.execute(siteKey, { action }),
       new Promise<never>((_, reject) => {
-        timeout = window.setTimeout(() => reject(new Error("reCAPTCHA timed out. Please try again.")), 15000);
+        timeout = window.setTimeout(
+          () => reject(new Error("reCAPTCHA timed out. Please try again.")),
+          15000,
+        );
       }),
     ]);
-    if (!token) throw new Error("reCAPTCHA did not return a token. Please try again.");
+    if (!token)
+      throw new Error("reCAPTCHA did not return a token. Please try again.");
     return token;
   } catch {
-    throw new Error("Security verification failed. Please refresh the page and try again.");
+    throw new Error(
+      "Security verification failed. Please refresh the page and try again.",
+    );
   } finally {
     window.clearTimeout(timeout);
   }
