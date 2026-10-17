@@ -106,7 +106,13 @@ function MapComponent({ isLoaded }: Props) {
   useEffect(() => {
     if (!isLoaded || !map) return;
     const fetchData = async () => {
-      setCenter(await geocodeHelper(DEFAULT_ADDRESS));
+      try {
+        setCenter(await geocodeHelper(DEFAULT_ADDRESS));
+      } catch (err) {
+        console.error("Failed to geocode default map center:", err);
+        return;
+      }
+
       const { AdvancedMarkerElement } = (await google.maps.importLibrary(
         "marker"
       )) as google.maps.MarkerLibrary;
