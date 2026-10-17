@@ -9,11 +9,12 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api", "/api/*"],
+    "run_worker_first": ["/api", "/api/*"]
   },
   "vars": {
     "APP_ENV": "production",
-    "CLIENT_URL": "https://stoic-gin.vercel.app/",
+    "CLIENT_URL": "",
+    "FRONTEND_URL": "",
     "VITE_GOOGLE_MAP_API_KEY": "AIzaSyCluENFjms8jDAgikniWIZa-xYq2N_oxcM",
     "VITE_GOOGLE_RECAPTCHA_CLIENT_ID": "6LdMYewtAAAAALe01Jvdsk8zH-odv6pDJsXU-6K-",
     "VITE_GOOGLE_MAP_ID": "ab020d3e440614b4cd633254",
@@ -22,6 +23,6 @@
     "RECAPTCHA_ALLOWED_HOSTNAMES": "localhost,127.0.0.1,stoic-gin.fdimento33.workers.dev",
     "RECAPTCHA_PROJECT_ID": "stoic-gin",
     "RECAPTCHA_SITE_KEY": "6LdMYewtAAAAALe01Jvdsk8zH-odv6pDJsXU-6K-",
-    "SUPABASE_URL": "https://fkzyaozndjqlkjiyjoja.supabase.co",
-  },
+    "SUPABASE_URL": "https://fkzyaozndjqlkjiyjoja.supabase.co"
+  }
 }

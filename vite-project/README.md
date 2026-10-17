@@ -112,8 +112,10 @@ creates the DNS record and manages its certificate. Record the domain in
 ```
 
 API calls and Stripe success/cancel URLs follow the hostname being visited.
-Leave `CLIENT_URL` and `FRONTEND_URL` unset in production for this behavior;
-an explicit value pins Stripe's return destination. Update Google's allowed
+Keep `CLIENT_URL` and `FRONTEND_URL` empty in production for this behavior.
+The empty values in `wrangler.jsonc` replace any old dashboard overrides on
+deployment, even with `keep_vars` enabled. A nonempty value pins Stripe's return
+destination. Update Google's allowed
 domains/restrictions for the new hostname too.
 
 See Cloudflare's [custom domain instructions](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
@@ -176,8 +178,8 @@ Coverage includes:
   items, cart totals and returning from cancellation.
 - Stockists: autocomplete, geocoding, nearest-store selection, marker details,
   failed address lookups and search-widget cleanup.
-- API URL helpers, product image resolution, client/server catalogue consistency
-  and the Vercel rewrite required for direct checkout/result links.
+- API URL helpers, product image resolution and client/server catalogue consistency.
+- Cloudflare runtime tests verify direct checkout/result links and API routing.
 
 Coverage thresholds apply to the core modules listed in `jest.config.cjs`:
 85% statements, lines and functions; 75% branches. Reports are written to

@@ -103,6 +103,7 @@ test("Cloudflare serves the storefront and executes the Stripe and contact integ
           "/",
           "/checkout",
           "/order/success?session_id=cs_test_local",
+          "/order/failure",
           "/store/gin",
           "/silver-muse",
           "/silver-muse/winter",

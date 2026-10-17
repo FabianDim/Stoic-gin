@@ -54,6 +54,9 @@ test.each([
   [{}, 'https://stoic-gin.example.workers.dev'],
   [{ FRONTEND_URL: 'https://frontend.example///' }, 'https://frontend.example'],
   [{ CLIENT_URL: 'https://client.example/', FRONTEND_URL: 'https://ignored.example' }, 'https://client.example'],
+  [{ CLIENT_URL: '', FRONTEND_URL: 'https://frontend.example/' }, 'https://frontend.example'],
+  [{ APP_ENV: 'production', CLIENT_URL: '', FRONTEND_URL: '' }, 'https://stoic-gin.example.workers.dev'],
+  [{ APP_ENV: 'production', CLIENT_URL: '  ', FRONTEND_URL: '  ' }, 'https://stoic-gin.example.workers.dev'],
 ])('uses configured return URL or request origin: %j', async (env, expected) => {
   Object.assign(process.env, env);
   const response = await checkout()
@@ -63,6 +66,16 @@ test.each([
   expect(createSession).toHaveBeenCalledWith(expect.objectContaining({
     cancel_url: `${expected}/checkout`,
     success_url: `${expected}/order/success?session_id={CHECKOUT_SESSION_ID}`,
+  }));
+});
+
+test('production returns to the public host when URL overrides are cleared and Origin is absent', async () => {
+  Object.assign(process.env, { APP_ENV: 'production', CLIENT_URL: '', FRONTEND_URL: '' });
+  const response = await checkout().set('Host', 'shop.example.com');
+  expect(response.status).toBe(200);
+  expect(createSession).toHaveBeenCalledWith(expect.objectContaining({
+    cancel_url: 'https://shop.example.com/checkout',
+    success_url: 'https://shop.example.com/order/success?session_id={CHECKOUT_SESSION_ID}',
   }));
 });
 
