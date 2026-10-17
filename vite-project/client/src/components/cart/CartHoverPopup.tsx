@@ -42,6 +42,7 @@ function CartHoverPopUp({
       open={isOpen ?? false}
       anchorEl={anchorEl}
       onClose={onClose}
+      disableScrollLock
       anchorOrigin={{
         vertical: "bottom",
         horizontal: "right",
