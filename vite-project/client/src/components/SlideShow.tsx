@@ -10,25 +10,55 @@ interface SlideShowProps {
 
 function SlideShow({ slideShowImages }: Readonly<SlideShowProps>) {
   const [hovering, setHovering] = React.useState(false);
-  const handleOnHover = () => {
-    setHovering(!hovering);
-  };
+  const [focused, setFocused] = React.useState(false);
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [transitioning, setTransitioning] = React.useState(false);
+
+  if (slideShowImages.length === 0) return null;
 
   return (
     <Box
       sx={{
         maxWidth: 500,
+        width: "100%",
+        minWidth: 0,
         margin: "0 auto",
         overflow: "hidden",
-        
+        // Keep controls available to touch and keyboard users.
+        "@media (hover: hover) and (pointer: fine)": {
+          "& .nav": { opacity: 0, pointerEvents: "none" },
+          "&:hover .nav, &:focus-within .nav": {
+            opacity: 1,
+            pointerEvents: "auto",
+          },
+        },
+        "& [aria-roledescription='slide'][aria-hidden='true']": {
+          pointerEvents: "none",
+        },
       }}
-      onMouseEnter={handleOnHover}
-      onMouseLeave={handleOnHover}
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
     >
-      <Fade arrows={hovering} pauseOnHover={true}>
+      <Fade
+        arrows={slideShowImages.length > 1}
+        autoplay={slideShowImages.length > 1 && !hovering && !focused}
+        pauseOnHover={false}
+        duration={5000}
+        transitionDuration={400}
+        infinite={true}
+        onStartChange={() => setTransitioning(true)}
+        onChange={(_from, to) => {
+          setActiveIndex(to);
+          setTransitioning(false);
+        }}
+      >
         {slideShowImages.map((url, index) => (
           <Box
-            key={index}
+            key={`${url}-${index}`}
             sx={{
               height: 600,
               display: "flex",
@@ -38,7 +68,11 @@ function SlideShow({ slideShowImages }: Readonly<SlideShowProps>) {
 
             }}
           >
-            <MouseOverZoomImage image={url}></MouseOverZoomImage>
+            <MouseOverZoomImage
+              image={url}
+              alt={`Product image ${index + 1} of ${slideShowImages.length}`}
+              enabled={index === activeIndex && !transitioning}
+            />
           </Box>
         ))}
       </Fade>
