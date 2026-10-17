@@ -25,9 +25,9 @@ function ReCaptcha({ ref, action, onError }: Readonly<ReCaptchaProps>) {
       containerRef.current,
       action,
       token => { tokenRef.current = token; },
-      () => {
+      (message) => {
         tokenRef.current = null;
-        onError?.("Security verification expired. Please complete it again.");
+        if (active) onError?.(message);
       },
     ).then(reset => {
       if (active) resetRef.current = reset;

@@ -1,5 +1,6 @@
 let loadRecaptcha;
 let executeRecaptcha;
+let renderRecaptcha;
 const originalFetch = globalThis.fetch;
 afterAll(() => {
   globalThis.fetch = originalFetch;
@@ -17,6 +18,7 @@ beforeEach(() => {
   ({
     loadRecaptcha,
     executeRecaptcha,
+    renderRecaptcha,
   } = require("@/components/authentication/recaptchaEnterprise"));
 });
 
@@ -123,4 +125,48 @@ test("can retry configuration loading after the API is unavailable", async () =>
   window.grecaptcha = { enterprise };
   await expect(loadRecaptcha()).resolves.toBe(enterprise);
   expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+});
+
+async function checkboxWidget() {
+  const enterprise = {
+    ready: (callback) => callback(),
+    render: jest.fn(() => 0),
+    reset: jest.fn(),
+    execute: jest.fn().mockRejectedValue(new Error("Wrong key type")),
+  };
+  window.grecaptcha = { enterprise };
+  const onError = jest.fn();
+  const cleanup = await renderRecaptcha(document.createElement("div"), "CONTACT", jest.fn(), onError);
+  return { enterprise, callbacks: enterprise.render.mock.calls[0][1], onError, cleanup };
+}
+
+test("an unchecked checkbox asks for completion without calling the score-based API", async () => {
+  const { enterprise } = await checkboxWidget();
+  await expect(executeRecaptcha("CONTACT")).rejects.toThrow(
+    "Please complete the CAPTCHA before submitting your message.",
+  );
+  expect(enterprise.execute).not.toHaveBeenCalled();
+});
+
+test("a completed checkbox provides a single-use token and requires completion on retry", async () => {
+  const { enterprise, callbacks } = await checkboxWidget();
+  callbacks.callback("checkbox-token");
+  await expect(executeRecaptcha("CONTACT")).resolves.toBe("checkbox-token");
+  expect(enterprise.reset).toHaveBeenCalledWith(0);
+  await expect(executeRecaptcha("CONTACT")).rejects.toThrow("Please complete the CAPTCHA");
+  callbacks.callback("new-token");
+  await expect(executeRecaptcha("CONTACT")).resolves.toBe("new-token");
+  expect(enterprise.execute).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["expired-callback", "Your CAPTCHA has expired"],
+  ["error-callback", "Unable to connect to CAPTCHA verification"],
+])("%s clears stale tokens and explains the problem", async (callback, message) => {
+  const { callbacks, onError, enterprise } = await checkboxWidget();
+  callbacks.callback("stale-token");
+  callbacks[callback]();
+  expect(onError).toHaveBeenCalledWith(expect.stringContaining(message));
+  await expect(executeRecaptcha("CONTACT")).rejects.toThrow("Please complete the CAPTCHA");
+  expect(enterprise.execute).not.toHaveBeenCalled();
 });

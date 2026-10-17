@@ -117,7 +117,7 @@ export async function renderRecaptcha(
   container: HTMLElement,
   action: string,
   onToken: (token: string) => void,
-  onError: () => void,
+  onError: (message: string) => void,
 ): Promise<() => void> {
   const enterprise = await loadRecaptcha();
   if (!enterprise.render) return () => undefined;
@@ -128,8 +128,14 @@ export async function renderRecaptcha(
       checkboxToken = token;
       onToken(token);
     },
-    "expired-callback": onError,
-    "error-callback": onError,
+    "expired-callback": () => {
+      checkboxToken = null;
+      onError("Your CAPTCHA has expired. Please complete it again before submitting.");
+    },
+    "error-callback": () => {
+      checkboxToken = null;
+      onError("Unable to connect to CAPTCHA verification. Check your connection and try again.");
+    },
   });
   const reset = () => enterprise.reset?.(widgetId);
   resetCheckbox = reset;
@@ -141,6 +147,7 @@ export async function renderRecaptcha(
 }
 
 export async function executeRecaptcha(action: string): Promise<string> {
+  const enterprise = await loadRecaptcha();
   if (checkboxToken) {
     const token = checkboxToken;
     checkboxToken = null;
@@ -148,9 +155,10 @@ export async function executeRecaptcha(action: string): Promise<string> {
     return token;
   }
 
-  const enterprise = await loadRecaptcha();
-  if (!enterprise.execute)
-    throw new Error("Please complete the reCAPTCHA check, then try again.");
+  // A visible checkbox must be completed by the visitor. Calling the
+  // score-based API here turns an unchecked box into an unrelated SDK error.
+  if (resetCheckbox || !enterprise.execute)
+    throw new Error("Please complete the CAPTCHA before submitting your message.");
   let timeout: number | undefined;
   try {
     const token = await Promise.race([

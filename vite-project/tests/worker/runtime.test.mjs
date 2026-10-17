@@ -289,6 +289,18 @@ test("Cloudflare serves the storefront and executes the Stripe and contact integ
       },
     );
 
+    await t.test("missing CAPTCHA responses get a specific error without saving", async () => {
+      const previousCount = contactRequests.length;
+      for (const recaptchaToken of [undefined, null, "", "   "]) {
+        const response = await submitContact({ recaptchaToken });
+        assert.equal(response.status, 400);
+        assert.deepEqual(await response.json(), {
+          error: "Please complete the CAPTCHA before submitting your message.",
+        });
+      }
+      assert.equal(contactRequests.length, previousCount);
+    });
+
     await t.test(
       "database errors return failure instead of accepting the message",
       async () => {

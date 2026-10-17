@@ -99,6 +99,18 @@ test("does not send on CAPTCHA failure and permits retry", async () => {
   await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 });
 
+test("an incomplete CAPTCHA explains what to do, keeps the message, and does not submit", async () => {
+  executeRecaptcha.mockRejectedValueOnce(new Error("Please complete the CAPTCHA before submitting your message."));
+  const form = fillForm();
+  fireEvent.submit(form);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Please complete the CAPTCHA before submitting your message.");
+  expect(globalThis.fetch).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Comment")).toHaveValue("Hello");
+  expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
+  fireEvent.submit(form);
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Your message has been received"));
+});
+
 test("posts the form to the API and allows submission without marketing consent", async () => {
   const form = fillForm();
   fireEvent.click(screen.getByRole("checkbox", { name: /marketing/ }));

@@ -33,9 +33,11 @@ export function registerContactRoutes(app: Express, saveContact?: SaveContact) {
       if (!body || typeof body.name !== "string" || !body.name.trim() || body.name.length > 120 ||
           typeof body.email !== "string" || body.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()) ||
           typeof body.comment !== "string" || body.comment.length > 5000 ||
-          typeof body.marketing !== "boolean" || typeof body.recaptchaToken !== "string" ||
-          !body.recaptchaToken.trim() || body.recaptchaToken.length > 8192) {
+          typeof body.marketing !== "boolean") {
         throw new ContactError(400, "Please check your name, email and message, then try again.");
+      }
+      if (typeof body.recaptchaToken !== "string" || !body.recaptchaToken.trim() || body.recaptchaToken.length > 8192) {
+        throw new ContactError(400, "Please complete the CAPTCHA before submitting your message.");
       }
       if (!saveContact) throw new ContactError(503, "The contact form is temporarily unavailable. Please try again later.");
       await verifyContactToken(body.recaptchaToken);
