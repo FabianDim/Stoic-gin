@@ -116,10 +116,17 @@ function Checkout() {
             flexDirection: "column",
             gap: 4,
             py: { xs: 2, md: 4 },
+            px: { xs: 2, md: 3 },
+            minWidth: 0,
           }}
         >
           <Box sx={{ textAlign: "center" }}>
-            <Typography variant="h1">-Checkout-</Typography>
+            <Typography
+              variant="h1"
+              sx={{ fontSize: { xs: "clamp(2.5rem, 12vw, 4rem)", md: "6rem" }, lineHeight: 1.1 }}
+            >
+              Checkout
+            </Typography>
             <Typography sx={{ mt: 1, color: "text.secondary" }}>
               Secure card payments are handled through Stripe.
             </Typography>
@@ -128,7 +135,7 @@ function Checkout() {
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", lg: "1.15fr 0.85fr" },
+              gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1.15fr) minmax(0, 0.85fr)" },
               gap: 3,
               alignItems: "start",
             }}

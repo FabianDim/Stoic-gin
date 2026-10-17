@@ -5,7 +5,13 @@ function CheckoutButton() {
   const navigate = useNavigate();
   return (
     <Button
-      sx={{ backgroundColor: "Menu" }}
+      fullWidth
+      sx={{
+        backgroundColor: "#111111",
+        color: "white",
+        minHeight: 44,
+        "&:hover": { backgroundColor: "#2B2B2B" },
+      }}
       onClick={() => {
         navigate("/checkout");
       }}

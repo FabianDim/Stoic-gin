@@ -12,7 +12,7 @@ jest.mock('@react-google-maps/api', () => ({ useJsApiLoader: () => ({ isLoaded: 
 test.each([
   ['/store', '-Stoic Store-'],
   ['/store/gin', '-Stoic Gin-'],
-  ['/checkout', '-Checkout-'],
+  ['/checkout', 'Checkout'],
   ['/order/success', 'Payment verification'],
   ['/order/failure', 'Payment not completed'],
   ['/locations', 'Where to buy Stoic Spirits'],
@@ -43,7 +43,7 @@ test('returns from a cancelled payment to checkout with the cart intact', () => 
   const cart = [{ itemId: 1, quantity: 2 }];
   renderShop(<App />, { cart, route: '/order/failure' });
   fireEvent.click(screen.getByRole('button', { name: 'Return to checkout' }));
-  expect(screen.getByRole('heading', { name: '-Checkout-' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Checkout' })).toBeInTheDocument();
   expect(screen.getByText('$150.00')).toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem('stoic-cart'))).toEqual(cart);
 });

@@ -26,18 +26,19 @@ function ShoppingCart({ cartItems, itemCount }: Readonly<ShoppingCartProps>) {
         onClick={handleClick}
         sx={{
           flexGrow: 0,
-          display: { md: "flex" },
+          display: "flex",
+          flexWrap: "nowrap",
           alignItems: "center",
           cursor: "pointer",
           position: "sticky",
         }}
       >
-        <IconButton aria-label="Shopping cart" sx={{ padding: "9px" }}>
+        <IconButton aria-label="Shopping cart" color="inherit" sx={{ padding: "9px" }}>
           <ShoppingCartTwoToneIcon fontSize="large" />
         </IconButton>
 
         {cartItems.length !== 0 && (
-          <Typography>{itemCount > 99 ? "99+" : itemCount}</Typography>
+          <Typography sx={{ whiteSpace: "nowrap" }}>{itemCount > 99 ? "99+" : itemCount}</Typography>
         )}
       </Box>
 

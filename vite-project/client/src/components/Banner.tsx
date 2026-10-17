@@ -58,7 +58,8 @@ function Banner() {
 
   const appBarSx = isLanding
     ? {
-        backgroundColor: "transparent",
+        backgroundColor: { xs: "#243B3D", lg: "transparent" },
+        color: "white",
         position: "absolute" as const,
         top: 0,
         left: 0,
@@ -127,10 +128,22 @@ function Banner() {
 
             {/* Mobile */}
             <Box sx={{ display: { xs: "flex", lg: "none" }, flexShrink: 0 }}>
-              <Button sx={navButtonSx} onClick={handleClick}>
+              <Button
+                sx={navButtonSx}
+                onClick={handleClick}
+                aria-controls={open ? "mobile-navigation" : undefined}
+                aria-haspopup="true"
+                aria-expanded={open ? "true" : undefined}
+              >
                 Menu
               </Button>
-              <Menu open={open} anchorEl={anchorEl} onClose={handleClose}>
+              <Menu
+                id="mobile-navigation"
+                open={open}
+                anchorEl={anchorEl}
+                onClose={handleClose}
+                slotProps={{ paper: { sx: { backgroundColor: "white", color: "#2B2B2B" } } }}
+              >
                 <MenuItem onClick={() => navigate("/")}>Home</MenuItem>
                 <MenuItem onClick={() => navigate("/locations")}>
                   Be Stoic At
@@ -142,7 +155,9 @@ function Banner() {
                   Silver Muse Blog
                 </MenuItem>
                 <MenuItem onClick={() => navigate("/")}>More...</MenuItem>
-                <Button onClick={() => navigate("/store")}>Buy Now</Button>
+                <MenuItem onClick={() => { navigate("/store"); handleClose(); }}>
+                  Buy Now
+                </MenuItem>
               </Menu>
             </Box>
 
